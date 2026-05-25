@@ -1,0 +1,224 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="com.cdsar.alarmclock"
+4    android:versionCode="1"
+5    android:versionName="1.0" >
+6
+7    <uses-sdk
+8        android:minSdkVersion="31"
+9        android:targetSdkVersion="35" />
+10
+11    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+11-->/mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:4:5-78
+11-->/mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:4:22-75
+12    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+12-->/mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:5:5-79
+12-->/mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:5:22-76
+13    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+13-->/mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:6:5-74
+13-->/mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:6:22-71
+14    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+14-->/mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:7:5-81
+14-->/mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:7:22-78
+15    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+15-->/mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:8:5-77
+15-->/mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:8:22-74
+16    <uses-permission android:name="android.permission.WAKE_LOCK" />
+16-->/mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:9:5-68
+16-->/mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:9:22-65
+17    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+17-->/mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:10:5-81
+17-->/mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:10:22-78
+18    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+18-->/mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:11:5-95
+18-->/mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:11:22-92
+19
+20    <permission
+20-->[androidx.core:core:1.16.0] /home/cdsar/.gradle/caches/8.11.1/transforms/1ae4c5235198572ffcd479d5b2448f09/transformed/core-1.16.0/AndroidManifest.xml:22:5-24:47
+21        android:name="com.cdsar.alarmclock.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+21-->[androidx.core:core:1.16.0] /home/cdsar/.gradle/caches/8.11.1/transforms/1ae4c5235198572ffcd479d5b2448f09/transformed/core-1.16.0/AndroidManifest.xml:23:9-81
+22        android:protectionLevel="signature" />
+22-->[androidx.core:core:1.16.0] /home/cdsar/.gradle/caches/8.11.1/transforms/1ae4c5235198572ffcd479d5b2448f09/transformed/core-1.16.0/AndroidManifest.xml:24:9-44
+23
+24    <uses-permission android:name="com.cdsar.alarmclock.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+24-->[androidx.core:core:1.16.0] /home/cdsar/.gradle/caches/8.11.1/transforms/1ae4c5235198572ffcd479d5b2448f09/transformed/core-1.16.0/AndroidManifest.xml:26:5-97
+24-->[androidx.core:core:1.16.0] /home/cdsar/.gradle/caches/8.11.1/transforms/1ae4c5235198572ffcd479d5b2448f09/transformed/core-1.16.0/AndroidManifest.xml:26:22-94
+25
+26    <application
+26-->/mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:13:5-63:19
+27        android:name="com.cdsar.alarmclock.AlarmClockApplication"
+27-->/mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:14:9-46
+28        android:allowBackup="true"
+28-->/mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:15:9-35
+29        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+29-->[androidx.core:core:1.16.0] /home/cdsar/.gradle/caches/8.11.1/transforms/1ae4c5235198572ffcd479d5b2448f09/transformed/core-1.16.0/AndroidManifest.xml:28:18-86
+30        android:debuggable="true"
+31        android:extractNativeLibs="false"
+32        android:label="@string/app_name"
+32-->/mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:16:9-41
+33        android:supportsRtl="true"
+33-->/mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:17:9-35
+34        android:theme="@style/Theme.AlarmClock" >
+34-->/mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:18:9-48
+35        <activity
+35-->/mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:20:9-28:20
+36            android:name="com.cdsar.alarmclock.MainActivity"
+36-->/mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:21:13-41
+37            android:exported="true"
+37-->/mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:22:13-36
+38            android:theme="@style/Theme.AlarmClock" >
+38-->/mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:23:13-52
+39            <intent-filter>
+39-->/mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:24:13-27:29
+40                <action android:name="android.intent.action.MAIN" />
+40-->/mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:25:17-69
+40-->/mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:25:25-66
+41
+42                <category android:name="android.intent.category.LAUNCHER" />
+42-->/mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:26:17-77
+42-->/mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:26:27-74
+43            </intent-filter>
+44        </activity>
+45
+46        <!--
+47            AlarmFiringActivity: full-screen alarm UI launched via fullScreenIntent.
+48            showWhenLocked + turnScreenOn let it appear over the lock screen.
+49            excludeFromRecents keeps it out of the task switcher.
+50        -->
+51        <activity
+51-->/mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:35:9-41:46
+52            android:name="com.cdsar.alarmclock.AlarmFiringActivity"
+52-->/mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:36:13-48
+53            android:excludeFromRecents="true"
+53-->/mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:40:13-46
+54            android:exported="false"
+54-->/mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:37:13-37
+55            android:launchMode="singleTop"
+55-->/mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:41:13-43
+56            android:showWhenLocked="true"
+56-->/mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:38:13-42
+57            android:turnScreenOn="true" />
+57-->/mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:39:13-40
+58
+59        <!--
+60            AlarmReceiver: receives explicit PendingIntents from AlarmManager.
+61            exported="false" — only this app's AlarmManager intents reach it.
+62        -->
+63        <receiver
+63-->/mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:47:9-49:40
+64            android:name="com.cdsar.alarmclock.scheduler.AlarmReceiver"
+64-->/mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:48:13-52
+65            android:exported="false" />
+65-->/mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:49:13-37
+66
+67        <!--
+68            BootReceiver: re-schedules all alarms after device reboot.
+69            exported="true" required for the system to deliver BOOT_COMPLETED.
+70        -->
+71        <receiver
+71-->/mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:55:9-61:20
+72            android:name="com.cdsar.alarmclock.scheduler.BootReceiver"
+72-->/mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:56:13-51
+73            android:exported="true" >
+73-->/mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:57:13-36
+74            <intent-filter>
+74-->/mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:58:13-60:29
+75                <action android:name="android.intent.action.BOOT_COMPLETED" />
+75-->/mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:59:17-79
+75-->/mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:59:25-76
+76            </intent-filter>
+77        </receiver>
+78
+79        <activity
+79-->[androidx.compose.ui:ui-tooling-android:1.8.0] /home/cdsar/.gradle/caches/8.11.1/transforms/846476874b86224dbe6d3e48c19a911b/transformed/ui-tooling-release/AndroidManifest.xml:23:9-25:39
+80            android:name="androidx.compose.ui.tooling.PreviewActivity"
+80-->[androidx.compose.ui:ui-tooling-android:1.8.0] /home/cdsar/.gradle/caches/8.11.1/transforms/846476874b86224dbe6d3e48c19a911b/transformed/ui-tooling-release/AndroidManifest.xml:24:13-71
+81            android:exported="true" />
+81-->[androidx.compose.ui:ui-tooling-android:1.8.0] /home/cdsar/.gradle/caches/8.11.1/transforms/846476874b86224dbe6d3e48c19a911b/transformed/ui-tooling-release/AndroidManifest.xml:25:13-36
+82
+83        <provider
+83-->[androidx.emoji2:emoji2:1.4.0] /home/cdsar/.gradle/caches/8.11.1/transforms/4cbf6c6c65757e44931ea3e945af8106/transformed/emoji2-1.4.0/AndroidManifest.xml:24:9-32:20
+84            android:name="androidx.startup.InitializationProvider"
+84-->[androidx.emoji2:emoji2:1.4.0] /home/cdsar/.gradle/caches/8.11.1/transforms/4cbf6c6c65757e44931ea3e945af8106/transformed/emoji2-1.4.0/AndroidManifest.xml:25:13-67
+85            android:authorities="com.cdsar.alarmclock.androidx-startup"
+85-->[androidx.emoji2:emoji2:1.4.0] /home/cdsar/.gradle/caches/8.11.1/transforms/4cbf6c6c65757e44931ea3e945af8106/transformed/emoji2-1.4.0/AndroidManifest.xml:26:13-68
+86            android:exported="false" >
+86-->[androidx.emoji2:emoji2:1.4.0] /home/cdsar/.gradle/caches/8.11.1/transforms/4cbf6c6c65757e44931ea3e945af8106/transformed/emoji2-1.4.0/AndroidManifest.xml:27:13-37
+87            <meta-data
+87-->[androidx.emoji2:emoji2:1.4.0] /home/cdsar/.gradle/caches/8.11.1/transforms/4cbf6c6c65757e44931ea3e945af8106/transformed/emoji2-1.4.0/AndroidManifest.xml:29:13-31:52
+88                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+88-->[androidx.emoji2:emoji2:1.4.0] /home/cdsar/.gradle/caches/8.11.1/transforms/4cbf6c6c65757e44931ea3e945af8106/transformed/emoji2-1.4.0/AndroidManifest.xml:30:17-75
+89                android:value="androidx.startup" />
+89-->[androidx.emoji2:emoji2:1.4.0] /home/cdsar/.gradle/caches/8.11.1/transforms/4cbf6c6c65757e44931ea3e945af8106/transformed/emoji2-1.4.0/AndroidManifest.xml:31:17-49
+90            <meta-data
+90-->[androidx.lifecycle:lifecycle-process:2.9.0] /home/cdsar/.gradle/caches/8.11.1/transforms/ea6eb548d29d3db465b06f02b2ff289c/transformed/lifecycle-process-2.9.0/AndroidManifest.xml:29:13-31:52
+91                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
+91-->[androidx.lifecycle:lifecycle-process:2.9.0] /home/cdsar/.gradle/caches/8.11.1/transforms/ea6eb548d29d3db465b06f02b2ff289c/transformed/lifecycle-process-2.9.0/AndroidManifest.xml:30:17-78
+92                android:value="androidx.startup" />
+92-->[androidx.lifecycle:lifecycle-process:2.9.0] /home/cdsar/.gradle/caches/8.11.1/transforms/ea6eb548d29d3db465b06f02b2ff289c/transformed/lifecycle-process-2.9.0/AndroidManifest.xml:31:17-49
+93            <meta-data
+93-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/cdsar/.gradle/caches/8.11.1/transforms/c9c38610b93884674bf18bff4f88ede7/transformed/profileinstaller-1.4.0/AndroidManifest.xml:29:13-31:52
+94                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
+94-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/cdsar/.gradle/caches/8.11.1/transforms/c9c38610b93884674bf18bff4f88ede7/transformed/profileinstaller-1.4.0/AndroidManifest.xml:30:17-85
+95                android:value="androidx.startup" />
+95-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/cdsar/.gradle/caches/8.11.1/transforms/c9c38610b93884674bf18bff4f88ede7/transformed/profileinstaller-1.4.0/AndroidManifest.xml:31:17-49
+96        </provider>
+97
+98        <activity
+98-->[androidx.compose.ui:ui-test-manifest:1.8.0] /home/cdsar/.gradle/caches/8.11.1/transforms/1e01948f6890251c6bced9f88794c39f/transformed/ui-test-manifest-1.8.0/AndroidManifest.xml:23:9-26:79
+99            android:name="androidx.activity.ComponentActivity"
+99-->[androidx.compose.ui:ui-test-manifest:1.8.0] /home/cdsar/.gradle/caches/8.11.1/transforms/1e01948f6890251c6bced9f88794c39f/transformed/ui-test-manifest-1.8.0/AndroidManifest.xml:24:13-63
+100            android:exported="true"
+100-->[androidx.compose.ui:ui-test-manifest:1.8.0] /home/cdsar/.gradle/caches/8.11.1/transforms/1e01948f6890251c6bced9f88794c39f/transformed/ui-test-manifest-1.8.0/AndroidManifest.xml:25:13-36
+101            android:theme="@android:style/Theme.Material.Light.NoActionBar" />
+101-->[androidx.compose.ui:ui-test-manifest:1.8.0] /home/cdsar/.gradle/caches/8.11.1/transforms/1e01948f6890251c6bced9f88794c39f/transformed/ui-test-manifest-1.8.0/AndroidManifest.xml:26:13-76
+102
+103        <service
+103-->[androidx.room:room-runtime-android:2.7.0] /home/cdsar/.gradle/caches/8.11.1/transforms/de040aa4d78a61ec94c040f9e2e085a8/transformed/room-runtime-release/AndroidManifest.xml:24:9-28:63
+104            android:name="androidx.room.MultiInstanceInvalidationService"
+104-->[androidx.room:room-runtime-android:2.7.0] /home/cdsar/.gradle/caches/8.11.1/transforms/de040aa4d78a61ec94c040f9e2e085a8/transformed/room-runtime-release/AndroidManifest.xml:25:13-74
+105            android:directBootAware="true"
+105-->[androidx.room:room-runtime-android:2.7.0] /home/cdsar/.gradle/caches/8.11.1/transforms/de040aa4d78a61ec94c040f9e2e085a8/transformed/room-runtime-release/AndroidManifest.xml:26:13-43
+106            android:exported="false" />
+106-->[androidx.room:room-runtime-android:2.7.0] /home/cdsar/.gradle/caches/8.11.1/transforms/de040aa4d78a61ec94c040f9e2e085a8/transformed/room-runtime-release/AndroidManifest.xml:27:13-37
+107
+108        <receiver
+108-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/cdsar/.gradle/caches/8.11.1/transforms/c9c38610b93884674bf18bff4f88ede7/transformed/profileinstaller-1.4.0/AndroidManifest.xml:34:9-52:20
+109            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+109-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/cdsar/.gradle/caches/8.11.1/transforms/c9c38610b93884674bf18bff4f88ede7/transformed/profileinstaller-1.4.0/AndroidManifest.xml:35:13-76
+110            android:directBootAware="false"
+110-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/cdsar/.gradle/caches/8.11.1/transforms/c9c38610b93884674bf18bff4f88ede7/transformed/profileinstaller-1.4.0/AndroidManifest.xml:36:13-44
+111            android:enabled="true"
+111-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/cdsar/.gradle/caches/8.11.1/transforms/c9c38610b93884674bf18bff4f88ede7/transformed/profileinstaller-1.4.0/AndroidManifest.xml:37:13-35
+112            android:exported="true"
+112-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/cdsar/.gradle/caches/8.11.1/transforms/c9c38610b93884674bf18bff4f88ede7/transformed/profileinstaller-1.4.0/AndroidManifest.xml:38:13-36
+113            android:permission="android.permission.DUMP" >
+113-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/cdsar/.gradle/caches/8.11.1/transforms/c9c38610b93884674bf18bff4f88ede7/transformed/profileinstaller-1.4.0/AndroidManifest.xml:39:13-57
+114            <intent-filter>
+114-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/cdsar/.gradle/caches/8.11.1/transforms/c9c38610b93884674bf18bff4f88ede7/transformed/profileinstaller-1.4.0/AndroidManifest.xml:40:13-42:29
+115                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+115-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/cdsar/.gradle/caches/8.11.1/transforms/c9c38610b93884674bf18bff4f88ede7/transformed/profileinstaller-1.4.0/AndroidManifest.xml:41:17-91
+115-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/cdsar/.gradle/caches/8.11.1/transforms/c9c38610b93884674bf18bff4f88ede7/transformed/profileinstaller-1.4.0/AndroidManifest.xml:41:25-88
+116            </intent-filter>
+117            <intent-filter>
+117-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/cdsar/.gradle/caches/8.11.1/transforms/c9c38610b93884674bf18bff4f88ede7/transformed/profileinstaller-1.4.0/AndroidManifest.xml:43:13-45:29
+118                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+118-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/cdsar/.gradle/caches/8.11.1/transforms/c9c38610b93884674bf18bff4f88ede7/transformed/profileinstaller-1.4.0/AndroidManifest.xml:44:17-85
+118-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/cdsar/.gradle/caches/8.11.1/transforms/c9c38610b93884674bf18bff4f88ede7/transformed/profileinstaller-1.4.0/AndroidManifest.xml:44:25-82
+119            </intent-filter>
+120            <intent-filter>
+120-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/cdsar/.gradle/caches/8.11.1/transforms/c9c38610b93884674bf18bff4f88ede7/transformed/profileinstaller-1.4.0/AndroidManifest.xml:46:13-48:29
+121                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+121-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/cdsar/.gradle/caches/8.11.1/transforms/c9c38610b93884674bf18bff4f88ede7/transformed/profileinstaller-1.4.0/AndroidManifest.xml:47:17-88
+121-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/cdsar/.gradle/caches/8.11.1/transforms/c9c38610b93884674bf18bff4f88ede7/transformed/profileinstaller-1.4.0/AndroidManifest.xml:47:25-85
+122            </intent-filter>
+123            <intent-filter>
+123-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/cdsar/.gradle/caches/8.11.1/transforms/c9c38610b93884674bf18bff4f88ede7/transformed/profileinstaller-1.4.0/AndroidManifest.xml:49:13-51:29
+124                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+124-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/cdsar/.gradle/caches/8.11.1/transforms/c9c38610b93884674bf18bff4f88ede7/transformed/profileinstaller-1.4.0/AndroidManifest.xml:50:17-95
+124-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/cdsar/.gradle/caches/8.11.1/transforms/c9c38610b93884674bf18bff4f88ede7/transformed/profileinstaller-1.4.0/AndroidManifest.xml:50:25-92
+125            </intent-filter>
+126        </receiver>
+127    </application>
+128
+129</manifest>

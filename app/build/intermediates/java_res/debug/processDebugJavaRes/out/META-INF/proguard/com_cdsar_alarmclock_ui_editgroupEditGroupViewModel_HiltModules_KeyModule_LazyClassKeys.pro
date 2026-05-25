@@ -1,0 +1,8 @@
+-keep,allowobfuscation,allowshrinking class com.cdsar.alarmclock.ui.AppViewModel
+-keep,allowobfuscation,allowshrinking class com.cdsar.alarmclock.ui.AppViewModel
+-keep,allowobfuscation,allowshrinking class com.cdsar.alarmclock.ui.creategroup.CreateGroupViewModel
+-keep,allowobfuscation,allowshrinking class com.cdsar.alarmclock.ui.creategroup.CreateGroupViewModel
+-keep,allowobfuscation,allowshrinking class com.cdsar.alarmclock.ui.creategroup.CreateSingleAlarmViewModel
+-keep,allowobfuscation,allowshrinking class com.cdsar.alarmclock.ui.creategroup.CreateSingleAlarmViewModel
+-keep,allowobfuscation,allowshrinking class com.cdsar.alarmclock.ui.editgroup.EditGroupViewModel
+-keep,allowobfuscation,allowshrinking class com.cdsar.alarmclock.ui.editgroup.EditGroupViewModel

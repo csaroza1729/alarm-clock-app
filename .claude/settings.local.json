@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//tmp/**)",
+      "Bash(jar tf *)",
+      "Bash(./gradlew :app:compileDebugKotlin)"
+    ]
+  }
+}

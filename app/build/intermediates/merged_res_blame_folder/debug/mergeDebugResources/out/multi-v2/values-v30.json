@@ -1,0 +1,19 @@
+{
+    "logs": [
+        {
+            "outputFile": "com.cdsar.alarmclock.app-mergeDebugResources-57:/values-v30/values-v30.xml",
+            "map": [
+                {
+                    "source": "/home/cdsar/.gradle/caches/8.11.1/transforms/30297056494703df6c4c6c5357342909/transformed/material3-release/res/values-v30/values-v30.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endColumns": "72",
+                        "endOffsets": "123"
+                    }
+                }
+            ]
+        }
+    ]
+}
