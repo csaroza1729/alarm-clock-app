@@ -16,6 +16,7 @@ import com.cdsar.alarmclock.ui.editgroup.EditGroupScreen
 import com.cdsar.alarmclock.ui.groupdetail.GroupDetailScreen
 import com.cdsar.alarmclock.ui.grouplist.GroupListScreen
 import com.cdsar.alarmclock.ui.onboarding.OnboardingScreen
+import com.cdsar.alarmclock.ui.settings.SettingsScreen
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -42,7 +43,6 @@ fun AppNavHost(
 ) {
     val onboardingComplete by appViewModel.onboardingComplete.collectAsStateWithLifecycle()
 
-    // Wait until DataStore has emitted before rendering so the start destination is correct.
     val complete = onboardingComplete ?: return
 
     NavHost(
@@ -61,9 +61,10 @@ fun AppNavHost(
         }
         composable(Screen.GroupList.route) {
             GroupListScreen(
-                onCreateGroup       = { navController.navigate(Screen.CreateGroup.route) },
-                onCreateSingleAlarm = { navController.navigate(Screen.CreateSingleAlarm.route) },
-                onGroupClick        = { groupId -> navController.navigate(Screen.GroupDetail.withId(groupId)) },
+                onCreateGroup        = { navController.navigate(Screen.CreateGroup.route) },
+                onCreateSingleAlarm  = { navController.navigate(Screen.CreateSingleAlarm.route) },
+                onGroupClick         = { groupId -> navController.navigate(Screen.GroupDetail.withId(groupId)) },
+                onNavigateToSettings = { navController.navigate(Screen.Settings.route) },
             )
         }
         composable(Screen.CreateSingleAlarm.route) {
@@ -73,7 +74,7 @@ fun AppNavHost(
             CreateGroupScreen(onNavigateBack = { navController.popBackStack() })
         }
         composable(
-            route = Screen.GroupDetail.route,
+            route     = Screen.GroupDetail.route,
             arguments = listOf(navArgument(ARG_GROUP_ID) { type = NavType.LongType }),
         ) {
             GroupDetailScreen(
@@ -82,10 +83,13 @@ fun AppNavHost(
             )
         }
         composable(
-            route = Screen.EditGroup.route,
+            route     = Screen.EditGroup.route,
             arguments = listOf(navArgument(ARG_GROUP_ID) { type = NavType.LongType }),
         ) {
             EditGroupScreen(onNavigateBack = { navController.popBackStack() })
+        }
+        composable(Screen.Settings.route) {
+            SettingsScreen(onNavigateBack = { navController.popBackStack() })
         }
     }
 }

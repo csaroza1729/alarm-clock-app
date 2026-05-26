@@ -3,7 +3,8 @@
     "allow": [
       "Read(//tmp/**)",
       "Bash(jar tf *)",
-      "Bash(./gradlew :app:compileDebugKotlin)"
+      "Bash(./gradlew :app:compileDebugKotlin)",
+      "Bash(grep -v \"^$\")"
     ]
   }
 }

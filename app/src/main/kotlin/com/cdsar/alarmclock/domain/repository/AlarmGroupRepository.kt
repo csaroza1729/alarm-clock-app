@@ -20,4 +20,14 @@ interface AlarmGroupRepository {
     suspend fun save(group: AlarmGroup): Long
 
     suspend fun delete(id: Long)
+
+    /**
+     * Deletes, updates, and inserts groups atomically in a single Room transaction.
+     * Returns the auto-generated IDs of newly inserted groups (in insertion order).
+     */
+    suspend fun reorganizeAlarms(
+        groupIdsToDelete: List<Long>,
+        groupsToUpdate: List<AlarmGroup>,
+        groupsToInsert: List<AlarmGroup>,
+    ): List<Long>
 }

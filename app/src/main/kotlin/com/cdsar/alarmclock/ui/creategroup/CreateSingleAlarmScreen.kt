@@ -23,7 +23,9 @@ import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -56,14 +58,24 @@ fun CreateSingleAlarmScreen(
 
     if (showTimePicker) {
         TimePickerDialog(
-            title = "Alarm time",
+            title       = "Alarm time",
             initialTime = uiState.time,
-            onDismiss = { showTimePicker = false },
-            onConfirm = { t -> viewModel.setTime(t); showTimePicker = false },
+            onDismiss   = { showTimePicker = false },
+            onConfirm   = { t -> viewModel.setTime(t); showTimePicker = false },
         )
     }
 
+    val inputColors = TextFieldDefaults.colors(
+        focusedContainerColor   = MaterialTheme.colorScheme.primaryContainer,
+        unfocusedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+        focusedLabelColor       = MaterialTheme.colorScheme.secondary,
+        unfocusedLabelColor     = MaterialTheme.colorScheme.secondary,
+        focusedTextColor        = MaterialTheme.colorScheme.primary,
+        unfocusedTextColor      = MaterialTheme.colorScheme.primary,
+    )
+
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
                 title = { Text("New Alarm") },
@@ -72,11 +84,16 @@ fun CreateSingleAlarmScreen(
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
                 },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor             = MaterialTheme.colorScheme.primary,
+                    titleContentColor          = MaterialTheme.colorScheme.onPrimary,
+                    navigationIconContentColor = MaterialTheme.colorScheme.onPrimary,
+                ),
             )
         },
     ) { padding ->
         Column(
-            modifier = Modifier
+            modifier            = Modifier
                 .fillMaxSize()
                 .padding(padding)
                 .padding(horizontal = 16.dp)
@@ -85,13 +102,12 @@ fun CreateSingleAlarmScreen(
         ) {
             Spacer(Modifier.height(0.dp))
 
-            // Large tappable time display
             OutlinedCard(
-                onClick   = { showTimePicker = true },
-                modifier  = Modifier.fillMaxWidth(),
+                onClick  = { showTimePicker = true },
+                modifier = Modifier.fillMaxWidth(),
             ) {
                 Box(
-                    modifier = Modifier
+                    modifier         = Modifier
                         .fillMaxWidth()
                         .padding(vertical = 24.dp),
                     contentAlignment = Alignment.Center,
@@ -110,6 +126,7 @@ fun CreateSingleAlarmScreen(
                 label         = { Text("Label (optional)") },
                 singleLine    = true,
                 modifier      = Modifier.fillMaxWidth(),
+                colors        = inputColors,
             )
 
             Text("Ringtone", style = MaterialTheme.typography.bodyLarge)
@@ -125,11 +142,7 @@ fun CreateSingleAlarmScreen(
             )
 
             uiState.validationError?.let {
-                Text(
-                    it,
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodySmall,
-                )
+                Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
             }
 
             Button(

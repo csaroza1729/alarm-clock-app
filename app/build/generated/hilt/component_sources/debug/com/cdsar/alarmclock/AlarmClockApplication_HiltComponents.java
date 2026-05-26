@@ -4,6 +4,7 @@ import com.cdsar.alarmclock.data.DataModule;
 import com.cdsar.alarmclock.data.RepositoryModule;
 import com.cdsar.alarmclock.scheduler.AlarmReceiver_GeneratedInjector;
 import com.cdsar.alarmclock.scheduler.BootReceiver_GeneratedInjector;
+import com.cdsar.alarmclock.scheduler.MidnightResetReceiver_GeneratedInjector;
 import com.cdsar.alarmclock.scheduler.SchedulerModule;
 import com.cdsar.alarmclock.ui.AppViewModel_HiltModules;
 import com.cdsar.alarmclock.ui.creategroup.CreateGroupViewModel_HiltModules;
@@ -12,6 +13,7 @@ import com.cdsar.alarmclock.ui.editgroup.EditGroupViewModel_HiltModules;
 import com.cdsar.alarmclock.ui.groupdetail.GroupDetailViewModel_HiltModules;
 import com.cdsar.alarmclock.ui.grouplist.GroupListViewModel_HiltModules;
 import com.cdsar.alarmclock.ui.onboarding.OnboardingViewModel_HiltModules;
+import com.cdsar.alarmclock.ui.settings.SettingsViewModel_HiltModules;
 import dagger.Binds;
 import dagger.Component;
 import dagger.Module;
@@ -149,6 +151,7 @@ public final class AlarmClockApplication_HiltComponents {
   public abstract static class SingletonC implements AlarmClockApplication_GeneratedInjector,
       AlarmReceiver_GeneratedInjector,
       BootReceiver_GeneratedInjector,
+      MidnightResetReceiver_GeneratedInjector,
       FragmentGetContextFix.FragmentGetContextFixEntryPoint,
       HiltWrapper_ActivityRetainedComponentManager_ActivityRetainedComponentBuilderEntryPoint,
       ServiceComponentManager.ServiceComponentBuilderEntryPoint,
@@ -177,7 +180,8 @@ public final class AlarmClockApplication_HiltComponents {
           GroupListViewModel_HiltModules.KeyModule.class,
           HiltWrapper_ActivityRetainedComponentManager_LifecycleModule.class,
           HiltWrapper_SavedStateHandleModule.class,
-          OnboardingViewModel_HiltModules.KeyModule.class
+          OnboardingViewModel_HiltModules.KeyModule.class,
+          SettingsViewModel_HiltModules.KeyModule.class
       }
   )
   @ActivityRetainedScoped
@@ -221,7 +225,8 @@ public final class AlarmClockApplication_HiltComponents {
           GroupDetailViewModel_HiltModules.BindsModule.class,
           GroupListViewModel_HiltModules.BindsModule.class,
           HiltWrapper_HiltViewModelFactory_ViewModelModule.class,
-          OnboardingViewModel_HiltModules.BindsModule.class
+          OnboardingViewModel_HiltModules.BindsModule.class,
+          SettingsViewModel_HiltModules.BindsModule.class
       }
   )
   @ViewModelScoped

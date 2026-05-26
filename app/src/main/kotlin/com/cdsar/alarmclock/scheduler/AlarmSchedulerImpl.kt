@@ -36,6 +36,7 @@ class AlarmSchedulerImpl @Inject constructor(
         if (!group.isEnabled || !canScheduleExactAlarms()) return
 
         val now = ZonedDateTime.now()
+        val today = now.dayOfWeek
         val times = group.computeAlarmMinutes()
 
         // Warn if this group would produce a suspiciously large number of PendingIntents.
@@ -48,6 +49,8 @@ class AlarmSchedulerImpl @Inject constructor(
         }
 
         group.dayPattern.toDaySet().forEach { day ->
+            // Skip today when the group is snoozed-for-today; midnight reset will reschedule.
+            if (group.isSnoozedForToday && day == today) return@forEach
             times.forEachIndexed { index, timeMinutes ->
                 if (!group.isAlarmEnabled(index)) return@forEachIndexed
                 val triggerMillis = nextTriggerMillis(day, timeMinutes, now)
@@ -80,6 +83,45 @@ class AlarmSchedulerImpl @Inject constructor(
     override fun rescheduleAll(groups: List<AlarmGroup>) {
         groups.forEach { cancel(it) }
         groups.filter { it.isEnabled }.forEach { schedule(it) }
+    }
+
+    override fun cancelForToday(group: AlarmGroup) {
+        val today = ZonedDateTime.now().dayOfWeek
+        if (!group.dayPattern.toDaySet().contains(today)) return
+        group.computeAlarmMinutes().forEach { timeMinutes ->
+            val code = requestCode(group.id, timeMinutes, today)
+            val pi = PendingIntent.getBroadcast(
+                context, code,
+                Intent(context, AlarmReceiver::class.java),
+                PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE,
+            )
+            pi?.let { alarmManager.cancel(it) }
+        }
+    }
+
+    override fun scheduleMidnightReset(groupId: Long) {
+        val now = ZonedDateTime.now()
+        val midnight = now.toLocalDate().plusDays(1).atStartOfDay(now.zone)
+        val triggerMillis = midnight.toInstant().toEpochMilli()
+        val pi = PendingIntent.getBroadcast(
+            context,
+            midnightRequestCode(groupId),
+            Intent(context, MidnightResetReceiver::class.java).apply {
+                putExtra(MidnightResetReceiver.EXTRA_GROUP_ID, groupId)
+            },
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerMillis, pi)
+    }
+
+    override fun cancelMidnightReset(groupId: Long) {
+        val pi = PendingIntent.getBroadcast(
+            context,
+            midnightRequestCode(groupId),
+            Intent(context, MidnightResetReceiver::class.java),
+            PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE,
+        )
+        pi?.let { alarmManager.cancel(it) }
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────
@@ -139,3 +181,10 @@ internal fun requestCode(groupId: Long, timeMinutes: Int, day: DayOfWeek): Int {
     h = 31 * h + day.value
     return h
 }
+
+/**
+ * Request code for the midnight-reset PendingIntent for a given group.
+ * MidnightResetReceiver is a different component from AlarmReceiver, so
+ * these codes only need to be unique within MidnightResetReceiver's namespace.
+ */
+internal fun midnightRequestCode(groupId: Long): Int = groupId.toInt()

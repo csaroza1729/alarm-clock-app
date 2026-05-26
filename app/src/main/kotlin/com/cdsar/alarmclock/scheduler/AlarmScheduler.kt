@@ -29,4 +29,13 @@ interface AlarmScheduler {
      * Used by [BootReceiver] after a device reboot.
      */
     fun rescheduleAll(groups: List<AlarmGroup>)
+
+    /** Cancels only today's PendingIntents for [group]; leaves other days intact. */
+    fun cancelForToday(group: AlarmGroup)
+
+    /** Schedules an exact AlarmManager job to fire at midnight and clear the today-snooze. */
+    fun scheduleMidnightReset(groupId: Long)
+
+    /** Cancels the pending midnight-reset job for [groupId] if one exists. */
+    fun cancelMidnightReset(groupId: Long)
 }

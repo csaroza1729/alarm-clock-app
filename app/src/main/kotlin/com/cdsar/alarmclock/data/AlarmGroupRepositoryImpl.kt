@@ -32,6 +32,16 @@ class AlarmGroupRepositoryImpl @Inject constructor(
     }
 
     override suspend fun delete(id: Long) = dao.deleteById(id)
+
+    override suspend fun reorganizeAlarms(
+        groupIdsToDelete: List<Long>,
+        groupsToUpdate: List<AlarmGroup>,
+        groupsToInsert: List<AlarmGroup>,
+    ): List<Long> = dao.applyAlarmReorganization(
+        groupIdsToDelete = groupIdsToDelete,
+        groupsToUpdate = groupsToUpdate.map { it.toEntity() },
+        groupsToInsert = groupsToInsert.map { it.toEntity() },
+    )
 }
 
 // ── Mapping ──────────────────────────────────────────────────────────────────
@@ -48,6 +58,8 @@ private fun AlarmGroupEntity.toDomain() = AlarmGroup(
     alarmTimesOverride = alarmTimesOverride.toOverrideList(),
     isSingleAlarm = isSingleAlarm,
     ringtoneUri = ringtoneUri,
+    isSnoozedForToday = isSnoozedForToday,
+    resumeAtMidnight = resumeAtMidnight,
 )
 
 private fun AlarmGroup.toEntity() = AlarmGroupEntity(
@@ -62,6 +74,8 @@ private fun AlarmGroup.toEntity() = AlarmGroupEntity(
     alarmTimesOverride = alarmTimesOverride.toOverrideString(),
     isSingleAlarm = isSingleAlarm,
     ringtoneUri = ringtoneUri,
+    isSnoozedForToday = isSnoozedForToday,
+    resumeAtMidnight = resumeAtMidnight,
 )
 
 private fun String.toOverrideList(): List<Int> =

@@ -32,6 +32,10 @@ data class AlarmGroup(
     val isSingleAlarm: Boolean = false,
     /** URI string of the ringtone to play; empty means use the system default alarm sound. */
     val ringtoneUri: String = "",
+    /** True when today's PendingIntents are cancelled but the group remains enabled. */
+    val isSnoozedForToday: Boolean = false,
+    /** True when a midnight AlarmManager job is scheduled to clear [isSnoozedForToday]. */
+    val resumeAtMidnight: Boolean = false,
 ) {
     /**
      * Returns the alarm times (minutes-since-midnight) for this group.

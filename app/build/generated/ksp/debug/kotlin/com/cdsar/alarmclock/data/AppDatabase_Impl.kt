@@ -36,13 +36,13 @@ public class AppDatabase_Impl : AppDatabase() {
   }
 
   protected override fun createOpenDelegate(): RoomOpenDelegate {
-    val _openDelegate: RoomOpenDelegate = object : RoomOpenDelegate(5,
-        "40a2324428bfa18dcc5c11f19577c422", "8d81e05d45564a0ca26d02171d4e125e") {
+    val _openDelegate: RoomOpenDelegate = object : RoomOpenDelegate(6,
+        "3810528b8eba39b7a6d5f8d48806dc17", "6835012405a0f655cc1bf74174478f4e") {
       public override fun createAllTables(connection: SQLiteConnection) {
-        connection.execSQL("CREATE TABLE IF NOT EXISTS `alarm_groups` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `label` TEXT NOT NULL, `start_time` INTEGER NOT NULL, `end_time` INTEGER NOT NULL, `increment_minutes` INTEGER NOT NULL, `day_pattern` INTEGER NOT NULL, `is_enabled` INTEGER NOT NULL, `enabled_alarms_mask` INTEGER NOT NULL, `alarm_times_override` TEXT NOT NULL, `is_single_alarm` INTEGER NOT NULL, `ringtone_uri` TEXT NOT NULL)")
+        connection.execSQL("CREATE TABLE IF NOT EXISTS `alarm_groups` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `label` TEXT NOT NULL, `start_time` INTEGER NOT NULL, `end_time` INTEGER NOT NULL, `increment_minutes` INTEGER NOT NULL, `day_pattern` INTEGER NOT NULL, `is_enabled` INTEGER NOT NULL, `enabled_alarms_mask` INTEGER NOT NULL, `alarm_times_override` TEXT NOT NULL, `is_single_alarm` INTEGER NOT NULL, `ringtone_uri` TEXT NOT NULL, `is_snoozed_for_today` INTEGER NOT NULL, `resume_at_midnight` INTEGER NOT NULL)")
         connection.execSQL("CREATE TABLE IF NOT EXISTS `snoozed_alarms` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `original_alarm_time_minutes` INTEGER NOT NULL, `snooze_until_millis` INTEGER NOT NULL, `group_id` INTEGER, `label` TEXT NOT NULL, `request_code` INTEGER NOT NULL)")
         connection.execSQL("CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)")
-        connection.execSQL("INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '40a2324428bfa18dcc5c11f19577c422')")
+        connection.execSQL("INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '3810528b8eba39b7a6d5f8d48806dc17')")
       }
 
       public override fun dropAllTables(connection: SQLiteConnection) {
@@ -89,6 +89,10 @@ public class AppDatabase_Impl : AppDatabase() {
             true, 0, null, TableInfo.CREATED_FROM_ENTITY))
         _columnsAlarmGroups.put("ringtone_uri", TableInfo.Column("ringtone_uri", "TEXT", true, 0,
             null, TableInfo.CREATED_FROM_ENTITY))
+        _columnsAlarmGroups.put("is_snoozed_for_today", TableInfo.Column("is_snoozed_for_today",
+            "INTEGER", true, 0, null, TableInfo.CREATED_FROM_ENTITY))
+        _columnsAlarmGroups.put("resume_at_midnight", TableInfo.Column("resume_at_midnight",
+            "INTEGER", true, 0, null, TableInfo.CREATED_FROM_ENTITY))
         val _foreignKeysAlarmGroups: MutableSet<TableInfo.ForeignKey> = mutableSetOf()
         val _indicesAlarmGroups: MutableSet<TableInfo.Index> = mutableSetOf()
         val _infoAlarmGroups: TableInfo = TableInfo("alarm_groups", _columnsAlarmGroups,

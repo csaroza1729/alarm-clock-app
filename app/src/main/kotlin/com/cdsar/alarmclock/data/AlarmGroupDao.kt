@@ -5,6 +5,7 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 
@@ -31,4 +32,15 @@ interface AlarmGroupDao {
 
     @Query("DELETE FROM alarm_groups WHERE id = :id")
     suspend fun deleteById(id: Long)
+
+    @Transaction
+    suspend fun applyAlarmReorganization(
+        groupIdsToDelete: List<Long>,
+        groupsToUpdate: List<AlarmGroupEntity>,
+        groupsToInsert: List<AlarmGroupEntity>,
+    ): List<Long> {
+        groupIdsToDelete.forEach { deleteById(it) }
+        groupsToUpdate.forEach { update(it) }
+        return groupsToInsert.map { insert(it) }
+    }
 }

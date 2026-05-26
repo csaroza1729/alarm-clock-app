@@ -5,6 +5,7 @@ import androidx.room.EntityInsertAdapter
 import androidx.room.RoomDatabase
 import androidx.room.coroutines.createFlow
 import androidx.room.util.getColumnIndexOrThrow
+import androidx.room.util.performInTransactionSuspending
 import androidx.room.util.performSuspending
 import androidx.sqlite.SQLiteStatement
 import javax.`annotation`.processing.Generated
@@ -36,7 +37,7 @@ public class AlarmGroupDao_Impl(
     this.__db = __db
     this.__insertAdapterOfAlarmGroupEntity = object : EntityInsertAdapter<AlarmGroupEntity>() {
       protected override fun createQuery(): String =
-          "INSERT OR ABORT INTO `alarm_groups` (`id`,`label`,`start_time`,`end_time`,`increment_minutes`,`day_pattern`,`is_enabled`,`enabled_alarms_mask`,`alarm_times_override`,`is_single_alarm`,`ringtone_uri`) VALUES (nullif(?, 0),?,?,?,?,?,?,?,?,?,?)"
+          "INSERT OR ABORT INTO `alarm_groups` (`id`,`label`,`start_time`,`end_time`,`increment_minutes`,`day_pattern`,`is_enabled`,`enabled_alarms_mask`,`alarm_times_override`,`is_single_alarm`,`ringtone_uri`,`is_snoozed_for_today`,`resume_at_midnight`) VALUES (nullif(?, 0),?,?,?,?,?,?,?,?,?,?,?,?)"
 
       protected override fun bind(statement: SQLiteStatement, entity: AlarmGroupEntity) {
         statement.bindLong(1, entity.id)
@@ -52,6 +53,10 @@ public class AlarmGroupDao_Impl(
         val _tmp_1: Int = if (entity.isSingleAlarm) 1 else 0
         statement.bindLong(10, _tmp_1.toLong())
         statement.bindText(11, entity.ringtoneUri)
+        val _tmp_2: Int = if (entity.isSnoozedForToday) 1 else 0
+        statement.bindLong(12, _tmp_2.toLong())
+        val _tmp_3: Int = if (entity.resumeAtMidnight) 1 else 0
+        statement.bindLong(13, _tmp_3.toLong())
       }
     }
     this.__deleteAdapterOfAlarmGroupEntity = object :
@@ -65,7 +70,7 @@ public class AlarmGroupDao_Impl(
     this.__updateAdapterOfAlarmGroupEntity = object :
         EntityDeleteOrUpdateAdapter<AlarmGroupEntity>() {
       protected override fun createQuery(): String =
-          "UPDATE OR ABORT `alarm_groups` SET `id` = ?,`label` = ?,`start_time` = ?,`end_time` = ?,`increment_minutes` = ?,`day_pattern` = ?,`is_enabled` = ?,`enabled_alarms_mask` = ?,`alarm_times_override` = ?,`is_single_alarm` = ?,`ringtone_uri` = ? WHERE `id` = ?"
+          "UPDATE OR ABORT `alarm_groups` SET `id` = ?,`label` = ?,`start_time` = ?,`end_time` = ?,`increment_minutes` = ?,`day_pattern` = ?,`is_enabled` = ?,`enabled_alarms_mask` = ?,`alarm_times_override` = ?,`is_single_alarm` = ?,`ringtone_uri` = ?,`is_snoozed_for_today` = ?,`resume_at_midnight` = ? WHERE `id` = ?"
 
       protected override fun bind(statement: SQLiteStatement, entity: AlarmGroupEntity) {
         statement.bindLong(1, entity.id)
@@ -81,7 +86,11 @@ public class AlarmGroupDao_Impl(
         val _tmp_1: Int = if (entity.isSingleAlarm) 1 else 0
         statement.bindLong(10, _tmp_1.toLong())
         statement.bindText(11, entity.ringtoneUri)
-        statement.bindLong(12, entity.id)
+        val _tmp_2: Int = if (entity.isSnoozedForToday) 1 else 0
+        statement.bindLong(12, _tmp_2.toLong())
+        val _tmp_3: Int = if (entity.resumeAtMidnight) 1 else 0
+        statement.bindLong(13, _tmp_3.toLong())
+        statement.bindLong(14, entity.id)
       }
     }
   }
@@ -102,6 +111,15 @@ public class AlarmGroupDao_Impl(
     __updateAdapterOfAlarmGroupEntity.handle(_connection, group)
   }
 
+  public override suspend fun applyAlarmReorganization(
+    groupIdsToDelete: List<Long>,
+    groupsToUpdate: List<AlarmGroupEntity>,
+    groupsToInsert: List<AlarmGroupEntity>,
+  ): List<Long> = performInTransactionSuspending(__db) {
+    super@AlarmGroupDao_Impl.applyAlarmReorganization(groupIdsToDelete, groupsToUpdate,
+        groupsToInsert)
+  }
+
   public override fun observeAll(): Flow<List<AlarmGroupEntity>> {
     val _sql: String = "SELECT * FROM alarm_groups ORDER BY start_time ASC"
     return createFlow(__db, false, arrayOf("alarm_groups")) { _connection ->
@@ -120,6 +138,9 @@ public class AlarmGroupDao_Impl(
             "alarm_times_override")
         val _columnIndexOfIsSingleAlarm: Int = getColumnIndexOrThrow(_stmt, "is_single_alarm")
         val _columnIndexOfRingtoneUri: Int = getColumnIndexOrThrow(_stmt, "ringtone_uri")
+        val _columnIndexOfIsSnoozedForToday: Int = getColumnIndexOrThrow(_stmt,
+            "is_snoozed_for_today")
+        val _columnIndexOfResumeAtMidnight: Int = getColumnIndexOrThrow(_stmt, "resume_at_midnight")
         val _result: MutableList<AlarmGroupEntity> = mutableListOf()
         while (_stmt.step()) {
           val _item: AlarmGroupEntity
@@ -149,8 +170,16 @@ public class AlarmGroupDao_Impl(
           _tmpIsSingleAlarm = _tmp_1 != 0
           val _tmpRingtoneUri: String
           _tmpRingtoneUri = _stmt.getText(_columnIndexOfRingtoneUri)
+          val _tmpIsSnoozedForToday: Boolean
+          val _tmp_2: Int
+          _tmp_2 = _stmt.getLong(_columnIndexOfIsSnoozedForToday).toInt()
+          _tmpIsSnoozedForToday = _tmp_2 != 0
+          val _tmpResumeAtMidnight: Boolean
+          val _tmp_3: Int
+          _tmp_3 = _stmt.getLong(_columnIndexOfResumeAtMidnight).toInt()
+          _tmpResumeAtMidnight = _tmp_3 != 0
           _item =
-              AlarmGroupEntity(_tmpId,_tmpLabel,_tmpStartTime,_tmpEndTime,_tmpIncrementMinutes,_tmpDayPattern,_tmpIsEnabled,_tmpEnabledAlarmsMask,_tmpAlarmTimesOverride,_tmpIsSingleAlarm,_tmpRingtoneUri)
+              AlarmGroupEntity(_tmpId,_tmpLabel,_tmpStartTime,_tmpEndTime,_tmpIncrementMinutes,_tmpDayPattern,_tmpIsEnabled,_tmpEnabledAlarmsMask,_tmpAlarmTimesOverride,_tmpIsSingleAlarm,_tmpRingtoneUri,_tmpIsSnoozedForToday,_tmpResumeAtMidnight)
           _result.add(_item)
         }
         _result
@@ -178,6 +207,9 @@ public class AlarmGroupDao_Impl(
             "alarm_times_override")
         val _columnIndexOfIsSingleAlarm: Int = getColumnIndexOrThrow(_stmt, "is_single_alarm")
         val _columnIndexOfRingtoneUri: Int = getColumnIndexOrThrow(_stmt, "ringtone_uri")
+        val _columnIndexOfIsSnoozedForToday: Int = getColumnIndexOrThrow(_stmt,
+            "is_snoozed_for_today")
+        val _columnIndexOfResumeAtMidnight: Int = getColumnIndexOrThrow(_stmt, "resume_at_midnight")
         val _result: MutableList<AlarmGroupEntity> = mutableListOf()
         while (_stmt.step()) {
           val _item: AlarmGroupEntity
@@ -207,8 +239,16 @@ public class AlarmGroupDao_Impl(
           _tmpIsSingleAlarm = _tmp_1 != 0
           val _tmpRingtoneUri: String
           _tmpRingtoneUri = _stmt.getText(_columnIndexOfRingtoneUri)
+          val _tmpIsSnoozedForToday: Boolean
+          val _tmp_2: Int
+          _tmp_2 = _stmt.getLong(_columnIndexOfIsSnoozedForToday).toInt()
+          _tmpIsSnoozedForToday = _tmp_2 != 0
+          val _tmpResumeAtMidnight: Boolean
+          val _tmp_3: Int
+          _tmp_3 = _stmt.getLong(_columnIndexOfResumeAtMidnight).toInt()
+          _tmpResumeAtMidnight = _tmp_3 != 0
           _item =
-              AlarmGroupEntity(_tmpId,_tmpLabel,_tmpStartTime,_tmpEndTime,_tmpIncrementMinutes,_tmpDayPattern,_tmpIsEnabled,_tmpEnabledAlarmsMask,_tmpAlarmTimesOverride,_tmpIsSingleAlarm,_tmpRingtoneUri)
+              AlarmGroupEntity(_tmpId,_tmpLabel,_tmpStartTime,_tmpEndTime,_tmpIncrementMinutes,_tmpDayPattern,_tmpIsEnabled,_tmpEnabledAlarmsMask,_tmpAlarmTimesOverride,_tmpIsSingleAlarm,_tmpRingtoneUri,_tmpIsSnoozedForToday,_tmpResumeAtMidnight)
           _result.add(_item)
         }
         _result
@@ -238,6 +278,9 @@ public class AlarmGroupDao_Impl(
             "alarm_times_override")
         val _columnIndexOfIsSingleAlarm: Int = getColumnIndexOrThrow(_stmt, "is_single_alarm")
         val _columnIndexOfRingtoneUri: Int = getColumnIndexOrThrow(_stmt, "ringtone_uri")
+        val _columnIndexOfIsSnoozedForToday: Int = getColumnIndexOrThrow(_stmt,
+            "is_snoozed_for_today")
+        val _columnIndexOfResumeAtMidnight: Int = getColumnIndexOrThrow(_stmt, "resume_at_midnight")
         val _result: AlarmGroupEntity?
         if (_stmt.step()) {
           val _tmpId: Long
@@ -266,8 +309,16 @@ public class AlarmGroupDao_Impl(
           _tmpIsSingleAlarm = _tmp_1 != 0
           val _tmpRingtoneUri: String
           _tmpRingtoneUri = _stmt.getText(_columnIndexOfRingtoneUri)
+          val _tmpIsSnoozedForToday: Boolean
+          val _tmp_2: Int
+          _tmp_2 = _stmt.getLong(_columnIndexOfIsSnoozedForToday).toInt()
+          _tmpIsSnoozedForToday = _tmp_2 != 0
+          val _tmpResumeAtMidnight: Boolean
+          val _tmp_3: Int
+          _tmp_3 = _stmt.getLong(_columnIndexOfResumeAtMidnight).toInt()
+          _tmpResumeAtMidnight = _tmp_3 != 0
           _result =
-              AlarmGroupEntity(_tmpId,_tmpLabel,_tmpStartTime,_tmpEndTime,_tmpIncrementMinutes,_tmpDayPattern,_tmpIsEnabled,_tmpEnabledAlarmsMask,_tmpAlarmTimesOverride,_tmpIsSingleAlarm,_tmpRingtoneUri)
+              AlarmGroupEntity(_tmpId,_tmpLabel,_tmpStartTime,_tmpEndTime,_tmpIncrementMinutes,_tmpDayPattern,_tmpIsEnabled,_tmpEnabledAlarmsMask,_tmpAlarmTimesOverride,_tmpIsSingleAlarm,_tmpRingtoneUri,_tmpIsSnoozedForToday,_tmpResumeAtMidnight)
         } else {
           _result = null
         }

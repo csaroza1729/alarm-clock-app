@@ -1,9 +1,9 @@
 -- Merging decision tree log ---
 manifest
-ADDED from /mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:2:1-65:12
-INJECTED from /mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:2:1-65:12
-INJECTED from /mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:2:1-65:12
-INJECTED from /mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:2:1-65:12
+ADDED from /mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:2:1-73:12
+INJECTED from /mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:2:1-73:12
+INJECTED from /mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:2:1-73:12
+INJECTED from /mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:2:1-73:12
 MERGED from [androidx.hilt:hilt-navigation-compose:1.2.0] /home/cdsar/.gradle/caches/8.11.1/transforms/4a184f0a2a49ff11f66fefd28f1fb4c5/transformed/hilt-navigation-compose-1.2.0/AndroidManifest.xml:2:1-7:12
 MERGED from [androidx.hilt:hilt-navigation:1.2.0] /home/cdsar/.gradle/caches/8.11.1/transforms/2c0b1232fe0633cb9b1b4126c70a8ca3/transformed/hilt-navigation-1.2.0/AndroidManifest.xml:2:1-7:12
 MERGED from [com.google.dagger:hilt-android:2.54] /home/cdsar/.gradle/caches/8.11.1/transforms/b4dbfcbed8452299e6b7514bac57d92d/transformed/hilt-android-2.54/AndroidManifest.xml:16:1-19:12
@@ -115,8 +115,8 @@ ADDED from /mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManif
 	android:name
 		ADDED from /mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:11:22-92
 application
-ADDED from /mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:13:5-63:19
-INJECTED from /mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:13:5-63:19
+ADDED from /mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:13:5-71:19
+INJECTED from /mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:13:5-71:19
 MERGED from [androidx.compose.ui:ui-tooling-android:1.8.0] /home/cdsar/.gradle/caches/8.11.1/transforms/846476874b86224dbe6d3e48c19a911b/transformed/ui-tooling-release/AndroidManifest.xml:22:5-26:19
 MERGED from [androidx.compose.ui:ui-tooling-android:1.8.0] /home/cdsar/.gradle/caches/8.11.1/transforms/846476874b86224dbe6d3e48c19a911b/transformed/ui-tooling-release/AndroidManifest.xml:22:5-26:19
 MERGED from [androidx.emoji2:emoji2:1.4.0] /home/cdsar/.gradle/caches/8.11.1/transforms/4cbf6c6c65757e44931ea3e945af8106/transformed/emoji2-1.4.0/AndroidManifest.xml:23:5-33:19
@@ -199,6 +199,12 @@ action#android.intent.action.BOOT_COMPLETED
 ADDED from /mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:59:17-79
 	android:name
 		ADDED from /mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:59:25-76
+receiver#com.cdsar.alarmclock.scheduler.MidnightResetReceiver
+ADDED from /mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:67:9-69:40
+	android:exported
+		ADDED from /mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:69:13-37
+	android:name
+		ADDED from /mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml:68:13-60
 uses-sdk
 INJECTED from /mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml reason: use-sdk injection requested
 INJECTED from /mnt/c/Users/cdsar/Projects/alarm-clock-app/app/src/main/AndroidManifest.xml

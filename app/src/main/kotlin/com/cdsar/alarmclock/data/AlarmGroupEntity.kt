@@ -50,4 +50,12 @@ data class AlarmGroupEntity(
 
     @ColumnInfo(name = "ringtone_uri")
     val ringtoneUri: String = "",
+
+    /** When true, today's alarm PendingIntents are cancelled; isEnabled remains true. */
+    @ColumnInfo(name = "is_snoozed_for_today")
+    val isSnoozedForToday: Boolean = false,
+
+    /** When true, a midnight AlarmManager job is pending to clear the today-snooze. */
+    @ColumnInfo(name = "resume_at_midnight")
+    val resumeAtMidnight: Boolean = false,
 )

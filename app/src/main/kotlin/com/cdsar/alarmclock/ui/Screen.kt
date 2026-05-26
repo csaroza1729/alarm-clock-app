@@ -15,4 +15,5 @@ sealed class Screen(val route: String) {
         fun withId(groupId: Long) = "edit_group/$groupId"
     }
     object CreateSingleAlarm : Screen("create_single_alarm")
+    object Settings : Screen("settings")
 }

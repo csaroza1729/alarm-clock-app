@@ -14,6 +14,7 @@ import com.cdsar.alarmclock.data.DataModule_ProvideDatabaseFactory;
 import com.cdsar.alarmclock.data.DataModule_ProvideSnoozedAlarmDaoFactory;
 import com.cdsar.alarmclock.data.SnoozedAlarmDao;
 import com.cdsar.alarmclock.data.SnoozedAlarmRepositoryImpl;
+import com.cdsar.alarmclock.data.ThemeRepository;
 import com.cdsar.alarmclock.domain.repository.AlarmGroupRepository;
 import com.cdsar.alarmclock.domain.repository.SnoozedAlarmRepository;
 import com.cdsar.alarmclock.domain.usecase.CreateAlarmGroupUseCase;
@@ -28,6 +29,8 @@ import com.cdsar.alarmclock.scheduler.AlarmScheduler;
 import com.cdsar.alarmclock.scheduler.AlarmSchedulerImpl;
 import com.cdsar.alarmclock.scheduler.BootReceiver;
 import com.cdsar.alarmclock.scheduler.BootReceiver_MembersInjector;
+import com.cdsar.alarmclock.scheduler.MidnightResetReceiver;
+import com.cdsar.alarmclock.scheduler.MidnightResetReceiver_MembersInjector;
 import com.cdsar.alarmclock.ui.AppViewModel;
 import com.cdsar.alarmclock.ui.AppViewModel_HiltModules;
 import com.cdsar.alarmclock.ui.AppViewModel_HiltModules_BindsModule_Binds_LazyMapKey;
@@ -56,6 +59,10 @@ import com.cdsar.alarmclock.ui.onboarding.OnboardingViewModel;
 import com.cdsar.alarmclock.ui.onboarding.OnboardingViewModel_HiltModules;
 import com.cdsar.alarmclock.ui.onboarding.OnboardingViewModel_HiltModules_BindsModule_Binds_LazyMapKey;
 import com.cdsar.alarmclock.ui.onboarding.OnboardingViewModel_HiltModules_KeyModule_Provide_LazyMapKey;
+import com.cdsar.alarmclock.ui.settings.SettingsViewModel;
+import com.cdsar.alarmclock.ui.settings.SettingsViewModel_HiltModules;
+import com.cdsar.alarmclock.ui.settings.SettingsViewModel_HiltModules_BindsModule_Binds_LazyMapKey;
+import com.cdsar.alarmclock.ui.settings.SettingsViewModel_HiltModules_KeyModule_Provide_LazyMapKey;
 import dagger.hilt.android.ActivityRetainedLifecycle;
 import dagger.hilt.android.ViewModelLifecycle;
 import dagger.hilt.android.internal.builders.ActivityComponentBuilder;
@@ -412,6 +419,7 @@ public final class DaggerAlarmClockApplication_HiltComponents_SingletonC {
 
     @Override
     public void injectMainActivity(MainActivity mainActivity) {
+      injectMainActivity2(mainActivity);
     }
 
     @Override
@@ -421,7 +429,7 @@ public final class DaggerAlarmClockApplication_HiltComponents_SingletonC {
 
     @Override
     public Map<Class<?>, Boolean> getViewModelKeys() {
-      return LazyClassKeyMap.<Boolean>of(MapBuilder.<String, Boolean>newMapBuilder(7).put(AppViewModel_HiltModules_KeyModule_Provide_LazyMapKey.lazyClassKeyName, AppViewModel_HiltModules.KeyModule.provide()).put(CreateGroupViewModel_HiltModules_KeyModule_Provide_LazyMapKey.lazyClassKeyName, CreateGroupViewModel_HiltModules.KeyModule.provide()).put(CreateSingleAlarmViewModel_HiltModules_KeyModule_Provide_LazyMapKey.lazyClassKeyName, CreateSingleAlarmViewModel_HiltModules.KeyModule.provide()).put(EditGroupViewModel_HiltModules_KeyModule_Provide_LazyMapKey.lazyClassKeyName, EditGroupViewModel_HiltModules.KeyModule.provide()).put(GroupDetailViewModel_HiltModules_KeyModule_Provide_LazyMapKey.lazyClassKeyName, GroupDetailViewModel_HiltModules.KeyModule.provide()).put(GroupListViewModel_HiltModules_KeyModule_Provide_LazyMapKey.lazyClassKeyName, GroupListViewModel_HiltModules.KeyModule.provide()).put(OnboardingViewModel_HiltModules_KeyModule_Provide_LazyMapKey.lazyClassKeyName, OnboardingViewModel_HiltModules.KeyModule.provide()).build());
+      return LazyClassKeyMap.<Boolean>of(MapBuilder.<String, Boolean>newMapBuilder(8).put(AppViewModel_HiltModules_KeyModule_Provide_LazyMapKey.lazyClassKeyName, AppViewModel_HiltModules.KeyModule.provide()).put(CreateGroupViewModel_HiltModules_KeyModule_Provide_LazyMapKey.lazyClassKeyName, CreateGroupViewModel_HiltModules.KeyModule.provide()).put(CreateSingleAlarmViewModel_HiltModules_KeyModule_Provide_LazyMapKey.lazyClassKeyName, CreateSingleAlarmViewModel_HiltModules.KeyModule.provide()).put(EditGroupViewModel_HiltModules_KeyModule_Provide_LazyMapKey.lazyClassKeyName, EditGroupViewModel_HiltModules.KeyModule.provide()).put(GroupDetailViewModel_HiltModules_KeyModule_Provide_LazyMapKey.lazyClassKeyName, GroupDetailViewModel_HiltModules.KeyModule.provide()).put(GroupListViewModel_HiltModules_KeyModule_Provide_LazyMapKey.lazyClassKeyName, GroupListViewModel_HiltModules.KeyModule.provide()).put(OnboardingViewModel_HiltModules_KeyModule_Provide_LazyMapKey.lazyClassKeyName, OnboardingViewModel_HiltModules.KeyModule.provide()).put(SettingsViewModel_HiltModules_KeyModule_Provide_LazyMapKey.lazyClassKeyName, SettingsViewModel_HiltModules.KeyModule.provide()).build());
     }
 
     @Override
@@ -441,7 +449,13 @@ public final class DaggerAlarmClockApplication_HiltComponents_SingletonC {
 
     private AlarmFiringActivity injectAlarmFiringActivity2(AlarmFiringActivity instance) {
       AlarmFiringActivity_MembersInjector.injectSnoozedAlarmRepository(instance, singletonCImpl.bindSnoozedAlarmRepositoryProvider.get());
+      AlarmFiringActivity_MembersInjector.injectThemeRepository(instance, singletonCImpl.themeRepositoryProvider.get());
       return instance;
+    }
+
+    private MainActivity injectMainActivity2(MainActivity instance2) {
+      MainActivity_MembersInjector.injectThemeRepository(instance2, singletonCImpl.themeRepositoryProvider.get());
+      return instance2;
     }
   }
 
@@ -467,6 +481,8 @@ public final class DaggerAlarmClockApplication_HiltComponents_SingletonC {
     private Provider<GroupListViewModel> groupListViewModelProvider;
 
     private Provider<OnboardingViewModel> onboardingViewModelProvider;
+
+    private Provider<SettingsViewModel> settingsViewModelProvider;
 
     private ViewModelCImpl(SingletonCImpl singletonCImpl,
         ActivityRetainedCImpl activityRetainedCImpl, SavedStateHandle savedStateHandleParam,
@@ -512,11 +528,12 @@ public final class DaggerAlarmClockApplication_HiltComponents_SingletonC {
       this.groupDetailViewModelProvider = new SwitchingProvider<>(singletonCImpl, activityRetainedCImpl, viewModelCImpl, 4);
       this.groupListViewModelProvider = new SwitchingProvider<>(singletonCImpl, activityRetainedCImpl, viewModelCImpl, 5);
       this.onboardingViewModelProvider = new SwitchingProvider<>(singletonCImpl, activityRetainedCImpl, viewModelCImpl, 6);
+      this.settingsViewModelProvider = new SwitchingProvider<>(singletonCImpl, activityRetainedCImpl, viewModelCImpl, 7);
     }
 
     @Override
     public Map<Class<?>, javax.inject.Provider<ViewModel>> getHiltViewModelMap() {
-      return LazyClassKeyMap.<javax.inject.Provider<ViewModel>>of(MapBuilder.<String, javax.inject.Provider<ViewModel>>newMapBuilder(7).put(AppViewModel_HiltModules_BindsModule_Binds_LazyMapKey.lazyClassKeyName, ((Provider) appViewModelProvider)).put(CreateGroupViewModel_HiltModules_BindsModule_Binds_LazyMapKey.lazyClassKeyName, ((Provider) createGroupViewModelProvider)).put(CreateSingleAlarmViewModel_HiltModules_BindsModule_Binds_LazyMapKey.lazyClassKeyName, ((Provider) createSingleAlarmViewModelProvider)).put(EditGroupViewModel_HiltModules_BindsModule_Binds_LazyMapKey.lazyClassKeyName, ((Provider) editGroupViewModelProvider)).put(GroupDetailViewModel_HiltModules_BindsModule_Binds_LazyMapKey.lazyClassKeyName, ((Provider) groupDetailViewModelProvider)).put(GroupListViewModel_HiltModules_BindsModule_Binds_LazyMapKey.lazyClassKeyName, ((Provider) groupListViewModelProvider)).put(OnboardingViewModel_HiltModules_BindsModule_Binds_LazyMapKey.lazyClassKeyName, ((Provider) onboardingViewModelProvider)).build());
+      return LazyClassKeyMap.<javax.inject.Provider<ViewModel>>of(MapBuilder.<String, javax.inject.Provider<ViewModel>>newMapBuilder(8).put(AppViewModel_HiltModules_BindsModule_Binds_LazyMapKey.lazyClassKeyName, ((Provider) appViewModelProvider)).put(CreateGroupViewModel_HiltModules_BindsModule_Binds_LazyMapKey.lazyClassKeyName, ((Provider) createGroupViewModelProvider)).put(CreateSingleAlarmViewModel_HiltModules_BindsModule_Binds_LazyMapKey.lazyClassKeyName, ((Provider) createSingleAlarmViewModelProvider)).put(EditGroupViewModel_HiltModules_BindsModule_Binds_LazyMapKey.lazyClassKeyName, ((Provider) editGroupViewModelProvider)).put(GroupDetailViewModel_HiltModules_BindsModule_Binds_LazyMapKey.lazyClassKeyName, ((Provider) groupDetailViewModelProvider)).put(GroupListViewModel_HiltModules_BindsModule_Binds_LazyMapKey.lazyClassKeyName, ((Provider) groupListViewModelProvider)).put(OnboardingViewModel_HiltModules_BindsModule_Binds_LazyMapKey.lazyClassKeyName, ((Provider) onboardingViewModelProvider)).put(SettingsViewModel_HiltModules_BindsModule_Binds_LazyMapKey.lazyClassKeyName, ((Provider) settingsViewModelProvider)).build());
     }
 
     @Override
@@ -565,6 +582,9 @@ public final class DaggerAlarmClockApplication_HiltComponents_SingletonC {
 
           case 6: // com.cdsar.alarmclock.ui.onboarding.OnboardingViewModel 
           return (T) new OnboardingViewModel(ApplicationContextModule_ProvideContextFactory.provideContext(singletonCImpl.applicationContextModule), singletonCImpl.permissionHelperProvider.get(), singletonCImpl.onboardingStoreProvider.get());
+
+          case 7: // com.cdsar.alarmclock.ui.settings.SettingsViewModel 
+          return (T) new SettingsViewModel(singletonCImpl.themeRepositoryProvider.get());
 
           default: throw new AssertionError(id);
         }
@@ -666,6 +686,8 @@ public final class DaggerAlarmClockApplication_HiltComponents_SingletonC {
 
     private Provider<AlarmScheduler> bindAlarmSchedulerProvider;
 
+    private Provider<ThemeRepository> themeRepositoryProvider;
+
     private Provider<OnboardingStore> onboardingStoreProvider;
 
     private Provider<PermissionHelper> permissionHelperProvider;
@@ -688,8 +710,9 @@ public final class DaggerAlarmClockApplication_HiltComponents_SingletonC {
       this.bindSnoozedAlarmRepositoryProvider = DoubleCheck.provider((Provider) snoozedAlarmRepositoryImplProvider);
       this.alarmSchedulerImplProvider = new SwitchingProvider<>(singletonCImpl, 6);
       this.bindAlarmSchedulerProvider = DoubleCheck.provider((Provider) alarmSchedulerImplProvider);
-      this.onboardingStoreProvider = DoubleCheck.provider(new SwitchingProvider<OnboardingStore>(singletonCImpl, 7));
-      this.permissionHelperProvider = DoubleCheck.provider(new SwitchingProvider<PermissionHelper>(singletonCImpl, 8));
+      this.themeRepositoryProvider = DoubleCheck.provider(new SwitchingProvider<ThemeRepository>(singletonCImpl, 7));
+      this.onboardingStoreProvider = DoubleCheck.provider(new SwitchingProvider<OnboardingStore>(singletonCImpl, 8));
+      this.permissionHelperProvider = DoubleCheck.provider(new SwitchingProvider<PermissionHelper>(singletonCImpl, 9));
     }
 
     @Override
@@ -705,6 +728,11 @@ public final class DaggerAlarmClockApplication_HiltComponents_SingletonC {
     @Override
     public void injectBootReceiver(BootReceiver bootReceiver) {
       injectBootReceiver2(bootReceiver);
+    }
+
+    @Override
+    public void injectMidnightResetReceiver(MidnightResetReceiver midnightResetReceiver) {
+      injectMidnightResetReceiver2(midnightResetReceiver);
     }
 
     @Override
@@ -738,6 +766,12 @@ public final class DaggerAlarmClockApplication_HiltComponents_SingletonC {
       BootReceiver_MembersInjector.injectRepository(instance3, bindAlarmGroupRepositoryProvider.get());
       BootReceiver_MembersInjector.injectScheduler(instance3, bindAlarmSchedulerProvider.get());
       return instance3;
+    }
+
+    private MidnightResetReceiver injectMidnightResetReceiver2(MidnightResetReceiver instance4) {
+      MidnightResetReceiver_MembersInjector.injectRepository(instance4, bindAlarmGroupRepositoryProvider.get());
+      MidnightResetReceiver_MembersInjector.injectScheduler(instance4, bindAlarmSchedulerProvider.get());
+      return instance4;
     }
 
     private static final class SwitchingProvider<T> implements Provider<T> {
@@ -775,10 +809,13 @@ public final class DaggerAlarmClockApplication_HiltComponents_SingletonC {
           case 6: // com.cdsar.alarmclock.scheduler.AlarmSchedulerImpl 
           return (T) new AlarmSchedulerImpl(ApplicationContextModule_ProvideContextFactory.provideContext(singletonCImpl.applicationContextModule));
 
-          case 7: // com.cdsar.alarmclock.OnboardingStore 
+          case 7: // com.cdsar.alarmclock.data.ThemeRepository 
+          return (T) new ThemeRepository(ApplicationContextModule_ProvideContextFactory.provideContext(singletonCImpl.applicationContextModule));
+
+          case 8: // com.cdsar.alarmclock.OnboardingStore 
           return (T) new OnboardingStore(ApplicationContextModule_ProvideContextFactory.provideContext(singletonCImpl.applicationContextModule));
 
-          case 8: // com.cdsar.alarmclock.PermissionHelper 
+          case 9: // com.cdsar.alarmclock.PermissionHelper 
           return (T) new PermissionHelper(ApplicationContextModule_ProvideContextFactory.provideContext(singletonCImpl.applicationContextModule));
 
           default: throw new AssertionError(id);

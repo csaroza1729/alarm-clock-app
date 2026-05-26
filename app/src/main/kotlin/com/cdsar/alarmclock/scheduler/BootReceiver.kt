@@ -29,7 +29,15 @@ class BootReceiver : BroadcastReceiver() {
                 // All AlarmManager PendingIntents are cleared on reboot; rebuild from DB.
                 // first() takes a single snapshot and cancels the Flow collection.
                 val allGroups = repository.observeAll().first()
-                scheduler.rescheduleAll(allGroups)
+                allGroups.forEach { group ->
+                    if (group.resumeAtMidnight) {
+                        // Today-snooze was active at reboot: re-arm just the midnight job.
+                        scheduler.scheduleMidnightReset(group.id)
+                    } else {
+                        scheduler.cancel(group)
+                        if (group.isEnabled) scheduler.schedule(group)
+                    }
+                }
             } finally {
                 result.finish()
                 scope.cancel()

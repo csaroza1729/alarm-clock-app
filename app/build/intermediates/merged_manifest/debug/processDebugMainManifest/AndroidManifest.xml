@@ -76,6 +76,14 @@
             </intent-filter>
         </receiver>
 
+        <!--
+            MidnightResetReceiver: clears the today-snooze flag and reschedules
+            alarms for groups that were snoozed for today only.
+        -->
+        <receiver
+            android:name="com.cdsar.alarmclock.scheduler.MidnightResetReceiver"
+            android:exported="false" />
+
         <activity
             android:name="androidx.compose.ui.tooling.PreviewActivity"
             android:exported="true" />

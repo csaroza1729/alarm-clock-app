@@ -16,6 +16,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -31,17 +32,22 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationManagerCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import com.cdsar.alarmclock.data.ThemeRepository
 import com.cdsar.alarmclock.domain.model.SnoozedAlarm
 import com.cdsar.alarmclock.domain.repository.SnoozedAlarmRepository
 import com.cdsar.alarmclock.scheduler.AlarmReceiver
 import com.cdsar.alarmclock.ui.asAmPm
 import com.cdsar.alarmclock.ui.theme.AlarmClockTheme
+import com.cdsar.alarmclock.ui.theme.AppTheme
+import com.cdsar.alarmclock.ui.theme.ThemeMode
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import java.time.LocalTime
@@ -51,6 +57,7 @@ import javax.inject.Inject
 class AlarmFiringActivity : ComponentActivity() {
 
     @Inject lateinit var snoozedAlarmRepository: SnoozedAlarmRepository
+    @Inject lateinit var themeRepository: ThemeRepository
 
     private var ringtone: android.media.Ringtone? = null
     private var wakeLock: PowerManager.WakeLock? = null
@@ -96,7 +103,19 @@ class AlarmFiringActivity : ComponentActivity() {
         val groupId = intent.getLongExtra(EXTRA_GROUP_ID, -1L)
 
         setContent {
-            AlarmClockTheme {
+            val appTheme by themeRepository.currentTheme
+                .collectAsStateWithLifecycle(initialValue = AppTheme.MidnightBlue)
+            val themeMode by themeRepository.currentThemeMode
+                .collectAsStateWithLifecycle(initialValue = ThemeMode.SYSTEM)
+            val systemDark = isSystemInDarkTheme()
+            val darkTheme = when (themeMode) {
+                ThemeMode.LIGHT  -> false
+                ThemeMode.DARK   -> true
+                ThemeMode.SYSTEM -> systemDark
+            }
+            val colorScheme = if (darkTheme) appTheme.darkScheme else appTheme.lightScheme
+
+            AlarmClockTheme(colorScheme = colorScheme) {
                 BackHandler(enabled = true) { }
                 AlarmFiringScreen(
                     timeMinutes = timeMinutes,
@@ -119,7 +138,19 @@ class AlarmFiringActivity : ComponentActivity() {
         val groupId     = intent.getLongExtra(EXTRA_GROUP_ID, -1L)
         Log.d(TAG, "onNewIntent timeMinutes=$timeMinutes")
         setContent {
-            AlarmClockTheme {
+            val appTheme by themeRepository.currentTheme
+                .collectAsStateWithLifecycle(initialValue = AppTheme.MidnightBlue)
+            val themeMode by themeRepository.currentThemeMode
+                .collectAsStateWithLifecycle(initialValue = ThemeMode.SYSTEM)
+            val systemDark = isSystemInDarkTheme()
+            val darkTheme = when (themeMode) {
+                ThemeMode.LIGHT  -> false
+                ThemeMode.DARK   -> true
+                ThemeMode.SYSTEM -> systemDark
+            }
+            val colorScheme = if (darkTheme) appTheme.darkScheme else appTheme.lightScheme
+
+            AlarmClockTheme(colorScheme = colorScheme) {
                 BackHandler(enabled = true) { }
                 AlarmFiringScreen(
                     timeMinutes = timeMinutes,
@@ -272,10 +303,10 @@ private fun AlarmFiringScreen(
 ) {
     Surface(
         modifier = Modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background,
+        color    = MaterialTheme.colorScheme.primary,
     ) {
         Column(
-            modifier = Modifier
+            modifier            = Modifier
                 .fillMaxSize()
                 .padding(horizontal = 40.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -284,7 +315,7 @@ private fun AlarmFiringScreen(
             Text(
                 text  = label,
                 style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.onBackground,
+                color = MaterialTheme.colorScheme.onPrimary,
             )
 
             Spacer(Modifier.height(16.dp))
@@ -293,20 +324,23 @@ private fun AlarmFiringScreen(
                 text       = LocalTime.of(timeMinutes / 60, timeMinutes % 60).asAmPm(),
                 style      = MaterialTheme.typography.displayLarge,
                 fontWeight = FontWeight.Bold,
-                color      = MaterialTheme.colorScheme.primary,
+                color      = MaterialTheme.colorScheme.onPrimary,
             )
 
             Spacer(Modifier.height(48.dp))
 
-            // Snooze duration row
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier              = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 listOf(5, 10, 15).forEach { minutes ->
                     FilledTonalButton(
                         onClick  = { onSnooze(minutes) },
                         modifier = Modifier.weight(1f),
+                        colors   = ButtonDefaults.filledTonalButtonColors(
+                            containerColor = MaterialTheme.colorScheme.primaryContainer,
+                            contentColor   = MaterialTheme.colorScheme.onPrimaryContainer,
+                        ),
                     ) {
                         Text("${minutes}m")
                     }
@@ -321,8 +355,8 @@ private fun AlarmFiringScreen(
                     .fillMaxWidth()
                     .height(64.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.error,
-                    contentColor   = MaterialTheme.colorScheme.onError,
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor   = MaterialTheme.colorScheme.onPrimaryContainer,
                 ),
             ) {
                 Text(

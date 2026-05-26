@@ -21,9 +21,11 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -55,9 +57,9 @@ fun GroupDetailScreen(
     if (showDeleteDialog) {
         AlertDialog(
             onDismissRequest = { showDeleteDialog = false },
-            title = { Text("Delete \"${uiState.group?.label}\"?") },
-            text = { Text("All scheduled alarms in this group will be cancelled.") },
-            confirmButton = {
+            title            = { Text("Delete \"${uiState.group?.label}\"?") },
+            text             = { Text("All scheduled alarms in this group will be cancelled.") },
+            confirmButton    = {
                 TextButton(onClick = { viewModel.deleteGroup(); showDeleteDialog = false }) {
                     Text("Delete")
                 }
@@ -69,6 +71,7 @@ fun GroupDetailScreen(
     }
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
                 title = { Text(uiState.group?.label ?: "Alarm Group") },
@@ -79,8 +82,8 @@ fun GroupDetailScreen(
                 },
                 actions = {
                     IconButton(
-                        onClick  = { uiState.group?.let { onEditGroup(it.id) } },
-                        enabled  = uiState.group != null,
+                        onClick = { uiState.group?.let { onEditGroup(it.id) } },
+                        enabled = uiState.group != null,
                     ) {
                         Icon(Icons.Default.Edit, contentDescription = "Edit group")
                     }
@@ -88,10 +91,16 @@ fun GroupDetailScreen(
                         Icon(
                             Icons.Default.Delete,
                             contentDescription = "Delete group",
-                            tint = MaterialTheme.colorScheme.error,
+                            tint               = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f),
                         )
                     }
                 },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor             = MaterialTheme.colorScheme.primary,
+                    titleContentColor          = MaterialTheme.colorScheme.onPrimary,
+                    navigationIconContentColor = MaterialTheme.colorScheme.onPrimary,
+                    actionIconContentColor     = MaterialTheme.colorScheme.onPrimary,
+                ),
             )
         },
     ) { padding ->
@@ -109,7 +118,7 @@ fun GroupDetailScreen(
             else -> {
                 val group = uiState.group!!
                 Column(
-                    modifier = Modifier
+                    modifier            = Modifier
                         .fillMaxSize()
                         .padding(padding)
                         .padding(16.dp),
@@ -130,20 +139,28 @@ fun GroupDetailScreen(
                     HorizontalDivider()
 
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier              = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
+                        verticalAlignment     = Alignment.CenterVertically,
                     ) {
                         Text("Enabled", style = MaterialTheme.typography.bodyLarge)
                         Switch(
-                            checked = group.isEnabled,
+                            checked         = group.isEnabled,
                             onCheckedChange = { viewModel.toggleGroup() },
+                            colors          = SwitchDefaults.colors(
+                                checkedThumbColor   = MaterialTheme.colorScheme.onPrimary,
+                                checkedTrackColor   = MaterialTheme.colorScheme.primary,
+                                uncheckedTrackColor = MaterialTheme.colorScheme.outline,
+                            ),
                         )
                     }
 
                     uiState.errorMessage?.let {
-                        Text(it, color = MaterialTheme.colorScheme.error,
-                            style = MaterialTheme.typography.bodySmall)
+                        Text(
+                            it,
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall,
+                        )
                     }
                 }
             }
@@ -156,8 +173,8 @@ private fun DetailRow(label: String, value: String) {
     Row(modifier = Modifier.fillMaxWidth()) {
         Text(
             "$label:",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style    = MaterialTheme.typography.bodyMedium,
+            color    = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.width(100.dp),
         )
         Text(value, style = MaterialTheme.typography.bodyMedium)

@@ -29,9 +29,12 @@ import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -67,6 +70,7 @@ fun CreateGroupScreen(
     }
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
                 title = {
@@ -79,6 +83,11 @@ fun CreateGroupScreen(
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
                 },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor             = MaterialTheme.colorScheme.primary,
+                    titleContentColor          = MaterialTheme.colorScheme.onPrimary,
+                    navigationIconContentColor = MaterialTheme.colorScheme.onPrimary,
+                ),
             )
         },
     ) { padding ->
@@ -119,23 +128,32 @@ private fun GroupFormContent(
 
     if (showStartPicker) {
         TimePickerDialog(
-            title = "Start time",
+            title       = "Start time",
             initialTime = uiState.startTime,
-            onDismiss = { showStartPicker = false },
-            onConfirm = { t -> viewModel.setStartTime(t); showStartPicker = false },
+            onDismiss   = { showStartPicker = false },
+            onConfirm   = { t -> viewModel.setStartTime(t); showStartPicker = false },
         )
     }
     if (showEndPicker) {
         TimePickerDialog(
-            title = "End time",
+            title       = "End time",
             initialTime = uiState.endTime,
-            onDismiss = { showEndPicker = false },
-            onConfirm = { t -> viewModel.setEndTime(t); showEndPicker = false },
+            onDismiss   = { showEndPicker = false },
+            onConfirm   = { t -> viewModel.setEndTime(t); showEndPicker = false },
         )
     }
 
+    val inputColors = TextFieldDefaults.colors(
+        focusedContainerColor   = MaterialTheme.colorScheme.primaryContainer,
+        unfocusedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+        focusedLabelColor       = MaterialTheme.colorScheme.secondary,
+        unfocusedLabelColor     = MaterialTheme.colorScheme.secondary,
+        focusedTextColor        = MaterialTheme.colorScheme.primary,
+        unfocusedTextColor      = MaterialTheme.colorScheme.primary,
+    )
+
     Column(
-        modifier = modifier
+        modifier            = modifier
             .fillMaxSize()
             .padding(horizontal = 16.dp)
             .verticalScroll(rememberScrollState()),
@@ -144,12 +162,13 @@ private fun GroupFormContent(
         Spacer(Modifier.height(0.dp))
 
         OutlinedTextField(
-            value = uiState.label,
+            value         = uiState.label,
             onValueChange = viewModel::setLabel,
-            label = { Text("Label") },
-            singleLine = true,
-            isError = uiState.validationError != null && uiState.label.isBlank(),
-            modifier = Modifier.fillMaxWidth(),
+            label         = { Text("Label") },
+            singleLine    = true,
+            isError       = uiState.validationError != null && uiState.label.isBlank(),
+            modifier      = Modifier.fillMaxWidth(),
+            colors        = inputColors,
         )
 
         TimeRow(
@@ -164,13 +183,13 @@ private fun GroupFormContent(
         )
 
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier              = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment     = Alignment.CenterVertically,
         ) {
             Text("Interval (min)", style = MaterialTheme.typography.bodyLarge)
             Row(
-                verticalAlignment = Alignment.CenterVertically,
+                verticalAlignment     = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 FilledTonalIconButton(
@@ -178,14 +197,15 @@ private fun GroupFormContent(
                     enabled = uiState.incrementMinutes > 1,
                 ) { Text("−") }
                 OutlinedTextField(
-                    value = incrementText,
-                    onValueChange = { v ->
+                    value           = incrementText,
+                    onValueChange   = { v ->
                         incrementText = v
                         v.toIntOrNull()?.let { viewModel.setIncrement(it) }
                     },
-                    singleLine = true,
+                    singleLine      = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    modifier = Modifier.width(72.dp),
+                    modifier        = Modifier.width(72.dp),
+                    colors          = inputColors,
                 )
                 FilledTonalIconButton(
                     onClick = { viewModel.setIncrement(uiState.incrementMinutes + 1) },
@@ -207,17 +227,10 @@ private fun GroupFormContent(
         )
 
         uiState.validationError?.let {
-            Text(
-                it,
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodySmall,
-            )
+            Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
         }
 
-        Button(
-            onClick  = viewModel::generatePreview,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
+        Button(onClick = viewModel::generatePreview, modifier = Modifier.fillMaxWidth()) {
             Text("Preview Alarms")
         }
 
@@ -240,10 +253,10 @@ private fun AlarmPreviewContent(
         val alarm = uiState.alarmPreviews.getOrNull(idx)
         if (alarm != null) {
             TimePickerDialog(
-                title = "Edit alarm time",
+                title       = "Edit alarm time",
                 initialTime = LocalTime.of(alarm.timeMinutes / 60, alarm.timeMinutes % 60),
-                onDismiss = { editingIndex = null },
-                onConfirm = { t ->
+                onDismiss   = { editingIndex = null },
+                onConfirm   = { t ->
                     viewModel.setPreviewAlarmTime(idx, t.hour * 60 + t.minute)
                     editingIndex = null
                 },
@@ -252,7 +265,7 @@ private fun AlarmPreviewContent(
     }
 
     Column(
-        modifier = modifier
+        modifier            = modifier
             .fillMaxSize()
             .padding(horizontal = 16.dp)
             .verticalScroll(rememberScrollState()),
@@ -262,8 +275,8 @@ private fun AlarmPreviewContent(
 
         Text(
             "Tap a time to adjust it. Toggle switches to enable or disable individual alarms.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style    = MaterialTheme.typography.bodySmall,
+            color    = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(vertical = 4.dp),
         )
 
@@ -285,11 +298,7 @@ private fun AlarmPreviewContent(
         Spacer(Modifier.height(8.dp))
 
         uiState.validationError?.let {
-            Text(
-                it,
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodySmall,
-            )
+            Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
         }
 
         Button(
@@ -308,10 +317,7 @@ private fun AlarmPreviewContent(
             }
         }
 
-        OutlinedButton(
-            onClick  = viewModel::backToEdit,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
+        OutlinedButton(onClick = viewModel::backToEdit, modifier = Modifier.fillMaxWidth()) {
             Text("Back to Edit")
         }
 
@@ -328,25 +334,27 @@ private fun PreviewAlarmRow(
 ) {
     val time = LocalTime.of(alarm.timeMinutes / 60, alarm.timeMinutes % 60)
     Row(
-        modifier = modifier
+        modifier              = modifier
             .fillMaxWidth()
             .padding(vertical = 2.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment     = Alignment.CenterVertically,
     ) {
         TextButton(onClick = onEditTime) {
             Text(
                 time.asAmPm(),
                 style = MaterialTheme.typography.titleMedium,
-                color = if (alarm.isEnabled)
-                    MaterialTheme.colorScheme.primary
-                else
-                    MaterialTheme.colorScheme.onSurfaceVariant,
+                color = MaterialTheme.colorScheme.primary.copy(alpha = if (alarm.isEnabled) 1f else 0.5f),
             )
         }
         Switch(
-            checked = alarm.isEnabled,
+            checked         = alarm.isEnabled,
             onCheckedChange = { onToggle() },
+            colors          = SwitchDefaults.colors(
+                checkedThumbColor   = MaterialTheme.colorScheme.onPrimary,
+                checkedTrackColor   = MaterialTheme.colorScheme.primary,
+                uncheckedTrackColor = MaterialTheme.colorScheme.outline,
+            ),
         )
     }
 }
@@ -360,11 +368,11 @@ private fun TimeRow(
 ) {
     OutlinedCard(onClick = onClick, modifier = modifier.fillMaxWidth()) {
         Row(
-            modifier = Modifier
+            modifier              = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment     = Alignment.CenterVertically,
         ) {
             Text(label, style = MaterialTheme.typography.bodyLarge)
             Text(

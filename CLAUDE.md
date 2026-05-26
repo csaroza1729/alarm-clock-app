@@ -1,163 +1,145 @@
-# Interval Alarm Clock App
+# Alarm Clock App
 
-## Project Structure
-- Package name: com.cdsar.alarmclock
-- Min SDK: 31 (Android 12)
-- Target SDK: 35
+Android alarm app (min SDK 31, target 35) that lets users create groups of equally-spaced alarms firing on selected days, plus single one-off alarms. Alarms fire full-screen over the lock screen, support snooze, survive reboot, and are fully managed via AlarmManager exact alarms.
 
-## Build Commands
-./gradlew assembleDebug       # build debug APK
-./gradlew test                # run unit tests
-./gradlew connectedAndroidTest # run instrumented tests
+Package: `com.cdsar.alarmclock`
 
-## Tech Stack
-- Language: Kotlin
-- UI: Jetpack Compose + Material 3
-- Architecture: MVVM + Clean Architecture
-- Dependency Injection: Hilt
-- Database: Room (version 5)
-- Async: Kotlin Coroutines + StateFlow
-- Alarms: AlarmManager (setExactAndAllowWhileIdle)
-- Persistence: DataStore Preferences (onboarding flag)
+## Build and Run Commands
+
+```
+./gradlew assembleDebug              # build debug APK
+./gradlew installDebug               # build + install to connected device
+./gradlew test                       # unit tests
+./gradlew connectedAndroidTest       # instrumented tests (device/emulator required)
+```
+
+## Architecture
+
+- **Language / UI**: Kotlin, Jetpack Compose + Material 3 (core icons only — no extended)
+- **Pattern**: MVVM + Clean Architecture (domain → data → ui layers)
+- **DI**: Hilt (`SingletonComponent` for all modules)
+- **Database**: Room v6, file `alarm_clock.db`; two entities: `alarm_groups`, `snoozed_alarms`
+- **Async**: Kotlin Coroutines + `StateFlow` (never `LiveData`)
+- **Persistence**: DataStore Preferences — `"onboarding"` file (OnboardingStore), `"settings"` file (ThemeRepository)
+- **Alarms**: `AlarmManager.setExactAndAllowWhileIdle`, max 70 PendingIntents per group (7 days × 10 alarms)
+- **Theme**: `AppTheme` enum (10 palettes) + `ThemeMode` enum (LIGHT/DARK/SYSTEM); `MainActivity` and `AlarmFiringActivity` both inject `ThemeRepository`, resolve dark/light from `ThemeMode`, and pass the correct `ColorScheme` to `AlarmClockTheme`
 
 ## Key Domain Concepts
-- AlarmGroup: a labeled group of alarms with a start time, end time,
-  increment (in minutes), day-of-week pattern, enabled/disabled state,
-  and an optional ringtone URI
-- DayPattern: which days of the week the group fires, stored as a bitmask
-  (Mon=1, Tue=2, Wed=4, Thu=8, Fri=16, Sat=32, Sun=64)
-- SnoozedAlarm: a one-time alarm derived from a fired alarm; stored in
-  Room so the UI can show a snooze badge and allow cancellation
-- Alarms are re-scheduled weekly by AlarmReceiver after each firing
-- All alarms are re-scheduled on reboot via BootReceiver
 
-## Conventions
-- All UI in Jetpack Compose — no XML layouts
-- ViewModels use StateFlow for UI state, never expose LiveData
-- ViewModels must not reference Android framework classes directly
-  (exception: GroupListViewModel injects @ApplicationContext for
-  AlarmManager access needed by cancelSnooze)
-- Alarm times stored as minutes-since-midnight in Room
-- Each PendingIntent uses a unique request code: hash of (groupId + time + date)
-- Use Hilt for all dependency injection — no manual DI
+- **AlarmGroup** (`domain/model/AlarmGroup.kt`): label, startTime, endTime, incrementMinutes, dayPattern, isEnabled, enabledAlarmsMask (Long bitmask), alarmTimesOverride (List\<Int\>), isSingleAlarm, ringtoneUri, isSnoozedForToday, resumeAtMidnight
+- **DayPattern** (`domain/model/DayPattern.kt`): bitmask — Mon=1, Tue=2, Wed=4, Thu=8, Fri=16, Sat=32, Sun=64; stored as INTEGER in Room
+- **Alarm times**: stored as minutes-since-midnight (0–1439); reconstruct with `LocalTime.of(minutes/60, minutes%60)`
+- **enabledAlarmsMask**: Long bitmask; bit N set = alarm slot N enabled; default `-1L` = all enabled
+- **alarmTimesOverride**: non-empty list overrides the computed start→end range; cleared on group edit
+- **PendingIntent request code**: `requestCode(groupId, timeMinutes, dayOfWeek)` in `AlarmSchedulerImpl.kt` — stable hash, same week-over-week so `FLAG_UPDATE_CURRENT` naturally replaces slots
+- **SnoozedAlarm** (`domain/model/SnoozedAlarm.kt`): stored in Room; holds `requestCode` so UI can cancel; `AlarmReceiver` deletes it on fire and skips weekly reschedule
+- **Today-snooze**: `isSnoozedForToday=true` on an AlarmGroup means today's PendingIntents are cancelled while `isEnabled` stays `true`. A midnight `AlarmManager` job (`MidnightResetReceiver`) clears this flag and reschedules normally. `AlarmScheduler.schedule()` skips today's day when `isSnoozedForToday=true`. UI shows a "Resumes tomorrow" badge with a cancel (×) to re-enable today immediately.
+- **AppTheme** (`ui/theme/AppTheme.kt`): enum of 10 palettes; each entry declares explicit hex values for both `lightScheme` and `darkScheme` (13 color roles per mode) — no computed blending
+- **ThemeMode** (`ui/theme/ThemeMode.kt`): enum with three values — `LIGHT`, `DARK`, `SYSTEM`; persisted to DataStore under key `"theme_mode"` in ThemeRepository; `SYSTEM` is the default and delegates to `isSystemInDarkTheme()`
 
-## Key Constraints
-- Check canScheduleExactAlarms() before scheduling; redirect to settings if false
-- Android limits ~500 PendingIntents per app — batch alarms if range/increment
-  could produce large counts
+## Coding Conventions
 
-## Features
+- Always use `StateFlow` for ViewModel UI state; never `LiveData`
+- ViewModels must not import Android framework classes — **exception**: `GroupListViewModel` uses `@ApplicationContext` for `AlarmManager` (snooze cancel only)
+- All UI in Compose — no XML layouts
+- Use Hilt for all DI — no manual instantiation
+- Disabled cards/rows use `Modifier.alpha(0.5f)`, not color overrides
+- All time display: 12-hour AM/PM via `UiExt.kt:asAmPm()` (`LocalTime.asAmPm()`)
+- Material icons: core set only. Use `Canvas` to draw shapes when no core icon exists (see `SelectionIcon` in `GroupListScreen.kt` for the partial-selection dash)
+- `buildConfig = true` is enabled in `buildFeatures`; use `BuildConfig.VERSION_NAME` for version display
+- Each `preferencesDataStore` extension must be `private` and declared in the same file as the class that uses it
 
-- Alarm groups with label, start time, end time, increment, and
-  day-of-week pattern (Sunday-first: S M T W T F S)
-- Single alarm option with optional label (no group name required)
-- Individual alarms visible and toggleable on the main screen
-  under their group header, or standalone for single alarms
-- Group creation with live preview of generated alarms before
-  confirmation, with per-alarm time editing and toggling
+## File Map
+
+| File | Purpose |
+|------|---------|
+| `ui/AppNavHost.kt` | Nav graph + `AppViewModel` (onboarding gate) |
+| `ui/Screen.kt` | All route constants and `ARG_GROUP_ID` |
+| `ui/grouplist/GroupListScreen.kt` | Main screen; multi-select UI, cards, dialogs |
+| `ui/grouplist/GroupListViewModel.kt` | Main VM; `MultiSelectState`, bulk alarm ops |
+| `ui/theme/AppTheme.kt` | 10-palette enum + color scheme builders |
+| `ui/theme/Theme.kt` | `AlarmClockTheme(colorScheme)` composable |
+| `data/AppDatabase.kt` | Room DB, version, all migrations |
+| `data/DataModule.kt` | `@Provides` for DB, DAOs |
+| `data/RepositoryModule.kt` | `@Binds` for repository interfaces |
+| `scheduler/AlarmSchedulerImpl.kt` | Schedules/cancels PendingIntents; `requestCode()`; `midnightRequestCode()` |
+| `scheduler/AlarmReceiver.kt` | Fires alarms, triggers notification + activity |
+| `scheduler/MidnightResetReceiver.kt` | Clears `isSnoozedForToday` flag at midnight and reschedules the group |
+| `MainActivity.kt` | Injects `ThemeRepository`, applies theme |
+| `OnboardingStore.kt` | DataStore "onboarding" file |
+| `data/ThemeRepository.kt` | DataStore "settings" file; persists `AppTheme` (`theme_name`) and `ThemeMode` (`theme_mode`) |
+| `ui/theme/ThemeMode.kt` | `ThemeMode` enum: LIGHT, DARK, SYSTEM — persisted via ThemeRepository |
+
+## Features Implemented
+
+- Alarm groups: label, start/end time, increment (1–60 min), day-of-week pattern, per-alarm toggle
+- Single alarm mode (no group name, one time slot)
+- Group creation with live alarm preview and per-alarm time editing
 - Group editing (label, times, increment, day pattern, ringtone)
-- Auto-adjustment of End Time when Start Time changes to preserve
-  the original duration
-- Per-minute increment selector (1–60 minutes) for group alarms
-- 12-hour AM/PM time pickers throughout the app
-- Full-screen alarm firing experience that wakes the device from
-  sleep, overrides the lock screen, plays loud alarm sound, and
-  requires the user to tap Dismiss to stop
-- Snooze functionality: 5/10/15 min options on the alarm firing screen;
-  snoozed alarms show a cancellable badge on the main screen
-- Next alarm indicator card at the top of the main screen showing the
-  earliest upcoming alarm (regular or snoozed) with a relative time string
-- Per-group ringtone selection via the system ringtone picker, with a
-  2-second preview; stored as a URI string and used at firing time
-- Material 3 color scheme (deep teal primary #006874) with disabled
-  cards/rows rendered at 50% alpha
-- Onboarding screen on first launch listing all required permissions
-  with status icons; a single "Grant X" button walks through each
-  ungranted permission in order; completion stored in DataStore so
-  the screen is only shown once
-- Alarms reschedule weekly automatically via AlarmReceiver
-- Alarms survive device reboot via BootReceiver
+- Multi-select on main screen: long-press to enter; contextual action bar with Delete, Move, New Group
+- Full-screen alarm firing: wakes device, overrides lock screen, plays ringtone
+- Snooze: 5/10/15 min; snoozed alarms show cancellable badge on main screen
+- Next alarm indicator card (earliest upcoming alarm, relative time)
+- Per-group ringtone via system picker with 2-second preview
+- Settings screen: 10 selectable color palettes, live re-theme; display mode toggle (Light/System/Dark) via `SingleChoiceSegmentedButtonRow`; Canvas-drawn sun/phone/moon icons
+- Onboarding: permission walkthrough on first launch, stored in DataStore
+- Weekly auto-reschedule after each alarm fires; reboot recovery via `BootReceiver`
+- "Turn off for today only" — bottom sheet when toggling off a recurring alarm: skips today, shows "Resumes tomorrow" badge, auto-resumes at midnight via `MidnightResetReceiver`
 
-## Key Decisions
+## Known Gaps and TODOs
 
-- **DayPattern bitmask**: Mon=1, Tue=2, Wed=4, Thu=8, Fri=16, Sat=32, Sun=64 —
-  stored as a single INTEGER in Room; arithmetic is done with DayOfWeek.value (1–7)
-- **Alarm times as minutes-since-midnight**: avoids time zone complexity;
-  LocalTime is reconstructed as LocalTime.of(minutes/60, minutes%60)
-- **PendingIntent request codes**: stable hash of (groupId, timeMinutes, dayOfWeek.value) —
-  using day-of-week (not the concrete date) keeps the same code week over week so
-  FLAG_UPDATE_CURRENT naturally replaces each slot
-- **AlarmFiringActivity over lock screen**: uses FLAG_SHOW_WHEN_LOCKED,
-  FLAG_TURN_SCREEN_ON, FLAG_DISMISS_KEYGUARD, and TYPE_APPLICATION_OVERLAY
-  to appear over lock screen
-- **WakeLock handoff**: PARTIAL_WAKE_LOCK acquired in AlarmReceiver before
-  launching AlarmFiringActivity, released once the activity window is shown
-- **Notification**: built with PRIORITY_MAX, CATEGORY_ALARM, VISIBILITY_PUBLIC,
-  and setFullScreenIntent(intent, true)
-- **Per-alarm enabled states**: stored as a Long bitmask (enabled_alarms_mask) — bit N
-  set means alarm index N is enabled; default -1L means all enabled
-- **Per-alarm time overrides**: stored as comma-separated minutes-since-midnight in
-  alarm_times_override TEXT column; non-empty value replaces the computed range in
-  AlarmGroup.computeAlarmMinutes(); cleared when a group is edited via EditGroupScreen
-- **Battery optimization exemption**: requested during onboarding to prevent AlarmManager
-  from being throttled by Doze mode
-- **All time display and input**: 12-hour AM/PM format via DateTimeFormatter("h:mm a")
-- **Snooze PendingIntent request code**: derived from (snoozeUntilMillis / 1000).toInt()
-  for sufficient uniqueness; stored in SnoozedAlarm so the UI can cancel it
-- **Snooze alarms skip weekly reschedule**: AlarmReceiver checks EXTRA_IS_SNOOZE;
-  if true, it deletes the SnoozedAlarm DB record and returns without scheduling
-- **Onboarding via DataStore**: a boolean key "complete" in "onboarding" preferences
-  file; AppNavHost reads it as a StateFlow before rendering so the start destination
-  is always correct on first vs. subsequent launches
-- **Next alarm computation**: GroupListViewModel.computeNextAlarm() iterates all
-  enabled groups and active snoozed alarms, picking the minimum trigger time using
-  the same nextTriggerMillis logic as AlarmSchedulerImpl
-- **Ringtone URI propagation**: stored as TEXT in alarm_groups (default empty = system
-  alarm); threaded through AlarmSchedulerImpl extras → AlarmReceiver → NotificationHelper
-  → AlarmFiringActivity.EXTRA_RINGTONE_URI → startRingtone()
-- **M3 color scheme**: deep teal seed (#006874); Color.kt defines the full tonal palette;
-  disabled cards/rows use Modifier.alpha(0.5f) rather than color overrides
-- **KeyboardArrowDown instead of ExpandMore**: material-icons-extended is not a project
-  dependency; KeyboardArrowDown from the core set is used for the group chevron
+- No unit tests for DAO, repository, or scheduler logic; `room-testing` not added to `build.gradle.kts`
+- No DB migration test strategy (`MigrationTestHelper`)
+- Lock screen override behavior not fully testable on emulator — test on physical device
+- Next alarm card relative-time string does not auto-refresh while screen is open
+- Ringtone preview in `RingtoneRow` does not stop on mid-preview navigation
 
-## Required Permissions
+## Common Patterns
 
-- SYSTEM_ALERT_WINDOW (Display over other apps)
-- USE_FULL_SCREEN_INTENT (API 34+)
-- SCHEDULE_EXACT_ALARM / USE_EXACT_ALARM
-- POST_NOTIFICATIONS (API 33+, requested at runtime)
-- RECEIVE_BOOT_COMPLETED
-- WAKE_LOCK
-- REQUEST_IGNORE_BATTERY_OPTIMIZATIONS
+**Adding a new screen**
+1. Create `ui/screenname/ScreenNameScreen.kt` + `ScreenNameViewModel.kt`
+2. Add `object ScreenName : Screen("screen_name")` in `Screen.kt`
+3. Add `composable(Screen.ScreenName.route) { ScreenNameScreen(...) }` in `AppNavHost.kt`
+4. Pass nav callbacks as lambdas from the calling screen (never pass `NavController` directly)
+> Read `AppNavHost.kt` and `Screen.kt` before adding any screen.
 
-## Permission Setup Flow
+**Adding a DataStore preference**
+1. Declare `private val Context.xxxDataStore by preferencesDataStore(name = "file")` at top of repository file
+2. Add `val key = xxxPreferencesKey("key_name")` in the repository
+3. Expose as `Flow<T>` via `context.xxxDataStore.data.map { prefs -> prefs[key] ?: default }`
+4. In ViewModel: `.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), default)`
 
-On first launch, OnboardingScreen walks the user through each permission in order.
-The completion state is stored in DataStore; AppNavHost skips the onboarding screen
-on all subsequent launches. The permission order is defined in PermissionHelper:
-1. SYSTEM_ALERT_WINDOW
-2. USE_FULL_SCREEN_INTENT (API 34+ only)
-3. SCHEDULE_EXACT_ALARM (API 31+ only)
-4. POST_NOTIFICATIONS (API 33+ only, requested via runtime dialog)
-5. REQUEST_IGNORE_BATTERY_OPTIMIZATIONS
+**Adding a Room entity + DAO**
+1. Create `data/XxxEntity.kt` (`@Entity(tableName = "xxx")`) and `data/XxxDao.kt` (`@Dao`)
+2. Add both to `AppDatabase`: add to `entities = [...]`, add abstract `fun xxxDao(): XxxDao`
+3. Bump `version`, add `MIGRATION_N_(N+1)` object in `AppDatabase.Companion`, register in `DataModule` builder
+4. Add `@Provides @Singleton fun provideXxxDao(db: AppDatabase): XxxDao = db.xxxDao()` in `DataModule`
+> Read `AppDatabase.kt` and `DataModule.kt` before adding any entity.
 
-## Database Schema
+**Adding a Hilt binding**
+- Concrete object (`@Provides`): add to `DataModule` (`object`, `@InstallIn(SingletonComponent::class)`)
+- Interface → impl (`@Binds`): add to `RepositoryModule` or `SchedulerModule` (`abstract class`)
 
-Room database version 5. Migration history:
-- v1→v2: ADD COLUMN enabled_alarms_mask INTEGER NOT NULL DEFAULT -1
-- v2→v3: ADD COLUMN alarm_times_override TEXT NOT NULL DEFAULT ''
-- v3→v4: ADD COLUMN is_single_alarm INTEGER NOT NULL DEFAULT 0
-- v4→v5: CREATE TABLE snoozed_alarms (...);
-         ALTER TABLE alarm_groups ADD COLUMN ringtone_uri TEXT NOT NULL DEFAULT ''
+**Calling AlarmScheduler after alarm data changes**
+```kotlin
+scheduler.cancel(group)                        // always cancel first
+if (group.isEnabled) scheduler.schedule(group) // then reschedule if enabled
+```
+For bulk operations (move/create): use `repository.reorganizeAlarms(...)` (`@Transaction`) then cancel originals and schedule updated groups. See `GroupListViewModel.deleteSelected()` for the pattern.
 
-## Known Gaps
+## CLAUDE.md Maintenance Rules
 
-- `room-testing` dependency not yet added to build.gradle.kts
-- No unit tests for DAO, repository, or scheduler logic
-- No DB migration test strategy defined (e.g. MigrationTestHelper for v1→v2→v5)
-- Emulator may not fully replicate lock screen override behavior;
-  test on a physical device for alarm firing
-- Next alarm card does not auto-refresh the relative time string while the
-  screen is open (refreshes on DB change or screen return only)
-- Ringtone preview in RingtoneRow does not stop if the user navigates away
-  mid-preview (coroutine is scoped to the composable's rememberCoroutineScope)
+### When to update
+- New screen added
+- New data model or database table added
+- New architectural pattern introduced
+- Major feature completed
+- Coding convention established or changed
+
+### When NOT to update
+- Bug fixes, UI tweaks, single field additions, style/color changes
+
+### How to update
+- Modify only the relevant section — do not rewrite the entire file
+- Keep total length under 150 lines
+- Run a full rewrite using the master rewrite prompt every 4–5 major features

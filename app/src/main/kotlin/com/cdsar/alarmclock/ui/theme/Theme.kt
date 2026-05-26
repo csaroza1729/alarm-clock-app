@@ -1,10 +1,12 @@
 package com.cdsar.alarmclock.ui.theme
 
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 
-private val LightColorScheme = lightColorScheme(
+/** Fallback scheme used when no theme has been loaded from DataStore yet. */
+internal val DefaultColorScheme: ColorScheme = lightColorScheme(
     primary            = TealPrimary,
     onPrimary          = TealOnPrimary,
     primaryContainer   = TealPrimaryContainer,
@@ -43,9 +45,12 @@ private val LightColorScheme = lightColorScheme(
 )
 
 @Composable
-fun AlarmClockTheme(content: @Composable () -> Unit) {
+fun AlarmClockTheme(
+    colorScheme: ColorScheme = DefaultColorScheme,
+    content: @Composable () -> Unit,
+) {
     MaterialTheme(
-        colorScheme = LightColorScheme,
+        colorScheme = colorScheme,
         content     = content,
     )
 }
